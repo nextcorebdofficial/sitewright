@@ -110,3 +110,15 @@ def test_broken_structured_data_fails(tmp_path):
     bad = GOOD.replace("</head>", '<script type="application/ld+json">{"a":1,}</script></head>')
     _, found = audit.audit_folder(site(tmp_path, bad), 300)
     assert "JSON-LD" in messages(found, "FAIL")
+
+
+def test_skill_headers_are_valid_yaml():
+    """An unquoted ': ' or ' #' in a description breaks strict YAML readers."""
+    skills = sorted((Path(__file__).parents[1] / "skills").glob("*/SKILL.md"))
+    assert skills
+    for skill in skills:
+        header = skill.read_text(encoding="utf-8").split("---")[1]
+        for line in header.splitlines():
+            key, _, value = line.partition(": ")
+            if key == "description" and value[:1] not in ("'", '"', ">", "|"):
+                assert ": " not in value and " #" not in value, skill.parent.name
