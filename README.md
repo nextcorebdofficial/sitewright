@@ -52,7 +52,24 @@ Before calling a site finished, Sitewright runs a script on it. It works on any 
 python skills/sitewright/scripts/site_audit.py https://your-site.example
 ```
 
-It fails on broken links and files, missing page titles, images without alt text, form fields without labels and placeholder text left behind. It warns about missing search and sharing tags, heavy images, missing security headers and stock phrases.
+It fails on broken links and files, invalid structured data, missing page titles, images without alt text, form fields without labels and placeholder text left behind. It warns about missing search and sharing tags, heavy images, missing security headers and stock phrases.
+
+## Tools you can run on their own
+
+All are in `skills/sitewright/scripts/`.
+
+| Script | What it does | Needs |
+|---|---|---|
+| `site_audit.py <folder or URL>` | The launch check above | Python |
+| `seo_files.py <folder> <address>` | Writes `sitemap.xml`, `robots.txt` and `llms.txt` | Python |
+| `extract_tokens.py <URL>` | Lists the colours, fonts and corner radii a page uses | Python |
+| `slice_sheet.py`, `process_images.py`, `check_images.py` | Cut product sheets, remove backgrounds, make WebP, check files | Python, Pillow |
+
+No brand yet? Sitewright starts from [eight design directions](skills/sitewright/references/design-directions.md) whose text and button colours pass WCAG AA.
+
+## Works with
+
+Claude Code (as a plugin or a skill), the Claude apps (upload the release file), and agents that read `SKILL.md` such as Cursor and Codex through `npx skills add`. We build and check it in Claude Code; the other agents are not yet tested by us.
 
 ## Things you can ask
 
@@ -175,6 +192,14 @@ Installed this way, the command is `/sitewright`. Copying replaces skills that h
 **Can it replace a developer?** It does a lot of a web team's work. Legal review, audits of sensitive data and responsibility for the result still need people.
 
 **Is my data safe?** It is told to ask before risky actions. Those are instructions to a model and not a sandbox, so keep permission prompts on.
+
+## What it runs and sends
+
+- Sitewright's scripts run on your computer and have no telemetry. `site_audit.py` and `extract_tokens.py` request only the address you give and the files that page links to.
+- For images it works in your own browser, so your prompts go to the image tool you choose, under your account. It asks before the first one.
+- It does not sign in, pay, accept terms or deploy without your yes.
+- `npx skills add` is a third-party installer with its own telemetry. Set `DISABLE_TELEMETRY=1` to turn that off.
+- Some helper skills have their own scripts and services; read them before use.
 
 ## What is in the box
 

@@ -82,3 +82,29 @@ def test_slice_sheet(tmp_path):
     assert len(out) == 6 and Image.open(out[0]).size == (64, 48)
     with pytest.raises(ValueError):
         slicer.slice_sheet(tmp_path / "s.png", tmp_path / "o", 2, 1, ["a", "../b"])
+
+
+def test_seo_files(tmp_path):
+    import sys
+    sys.path.insert(0, str(SCRIPTS))
+    seo = load("seo_files")
+    site(tmp_path, GOOD)
+    (tmp_path / "private.html").write_text('<meta name="robots" content="noindex">', encoding="utf-8")
+    assert seo.build(tmp_path, "https://x.test") == ["sitemap.xml", "robots.txt", "llms.txt"]
+    sitemap = (tmp_path / "sitemap.xml").read_text()
+    assert "<loc>https://x.test/</loc>" in sitemap and "about.html" in sitemap and "private" not in sitemap
+    assert "Sitemap: https://x.test/sitemap.xml" in (tmp_path / "robots.txt").read_text()
+    assert seo.build(tmp_path, "https://x.test") == []
+
+
+def test_extract_tokens():
+    tokens = load("extract_tokens")
+    result = tokens.analyse('/* #000 */ #add{color:#FFF} a{color:#ffffff;border-radius:8px;font-family:"Inter",sans-serif;background:rgb(255, 0, 0)}')
+    assert result["colours"] == [("#ffffff", 2), ("#ff0000", 1)]
+    assert result["fonts"] == [("Inter", 1)] and result["radii"] == [("8px", 1)]
+
+
+def test_broken_structured_data_fails(tmp_path):
+    bad = GOOD.replace("</head>", '<script type="application/ld+json">{"a":1,}</script></head>')
+    _, found = audit.audit_folder(site(tmp_path, bad), 300)
+    assert "JSON-LD" in messages(found, "FAIL")

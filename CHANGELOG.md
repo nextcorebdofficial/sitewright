@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.0
+
+- `seo_files.py`: sitemap, robots.txt and llms.txt for any built site
+- `extract_tokens.py`: colours, fonts and radii used by a page
+- Eight design directions with contrast checked
+- Launch check now rejects invalid JSON-LD
+
 ## v0.4.0
 
 - Launch check script (`site_audit.py`) for any built folder or URL

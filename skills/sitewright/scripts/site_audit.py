@@ -31,6 +31,8 @@ class Page(HTMLParser):
         self.lang = self.title = self.base = ""
         self.meta, self.links, self.images, self.controls, self.headings, self.text = {}, [], [], [], [], []
         self.icon = False
+        self.json_ld = []
+        self._json = False
         self.label_for = set()
         self._stack = []  # open title, heading, label, script and style tags
 
@@ -57,6 +59,9 @@ class Page(HTMLParser):
                 self.links.append(("asset", a["src"]))
         elif tag in ("script", "source", "video", "audio", "iframe") and a.get("src"):
             self.links.append(("asset", a["src"]))
+        if tag == "script" and a.get("type", "").lower() == "application/ld+json":
+            self._json = True
+            self.json_ld.append("")
         if tag == "label" and a.get("for"):
             self.label_for.add(a["for"])
         if tag in ("input", "select", "textarea") and a.get("type") not in ("hidden", "submit", "button", "reset", "image"):
@@ -68,12 +73,16 @@ class Page(HTMLParser):
                 self.headings.append([tag, ""])
 
     def handle_endtag(self, tag):
+        if tag == "script":
+            self._json = False
         if tag in self._stack:
             while self._stack.pop() != tag:
                 pass
 
     def handle_data(self, data):
         current = self._stack[-1] if self._stack else ""
+        if self._json:
+            self.json_ld[-1] += data
         if current in ("script", "style"):
             return
         if current == "title":
@@ -111,6 +120,11 @@ def check_page(name, page, found):
         if not named and ident not in page.label_for:
             add("FAIL", f"form field has no label: {label}")
 
+    for block in page.json_ld:
+        try:
+            json.loads(block)
+        except ValueError:
+            add("FAIL", "JSON-LD structured data is not valid JSON, so search engines ignore it")
     text = " ".join(page.text)
     for match in sorted({m.group(0).lower() for m in PLACEHOLDERS.finditer(text)}):
         add("FAIL", f"placeholder text left on the page: {match}")

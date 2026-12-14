@@ -81,6 +81,9 @@ Open these when the topic comes up, in whichever phase it does.
 | SEO, technical SEO, AEO, GEO, AI summaries, LLMO, voice, image and video, entity, link building | `references/optimize-search.md` |
 | UX, conversion, landing pages, A/B tests, mobile, accessibility, Core Web Vitals, code and database speed | `references/optimize-experience.md` |
 | Small budget, free tiers, which free service to use | `references/free-services.md` |
+| No brand yet: choosing colours and fonts | `references/design-directions.md`, in phase 3 |
+| Recovering the colours and fonts a page already uses | `scripts/extract_tokens.py URL` |
+| Sitemap, robots.txt and llms.txt for a built site | `scripts/seo_files.py <folder> <address>`, before launch |
 | Studying how an existing site or app works | `references/reverse-engineering.md` |
 | Legal pages, privacy, consent, accessibility, licences | `references/compliance.md` |
 | Proposals, estimates and handover for the user's own clients | `references/client-work.md` |
