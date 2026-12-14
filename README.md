@@ -83,6 +83,23 @@ You approve the brief, the stack, the design, the brand kit and the deployment. 
 - **Launch:** CI/CD, domain, DNS, SSL, email deliverability, SEO, backups, monitoring, handover
 - **Business:** legal page drafts, client proposals, estimates, maintenance
 
+### 18 kinds of optimization
+
+| Found on Google and AI | Experience and sales | Speed |
+|---|---|---|
+| SEO | UX optimization | Page speed and Core Web Vitals |
+| Technical SEO | Conversion rate optimization (CRO) | Code and database optimization |
+| AEO (answer engines) | Landing page optimization | |
+| GEO (generative engines) | A/B testing | |
+| AIO (Google AI summaries) | Mobile optimization | |
+| LLMO (AI brand knowledge) | Accessibility | |
+| Voice search | | |
+| Image and video SEO | | |
+| Entity optimization | | |
+| Link building | | |
+
+Sitewright does the on-site work and measures it. Rankings and AI citations depend on search engines and competitors, so no tool can guarantee them.
+
 ### Site types with their own playbook
 
 Online shop · restaurant · booking · SaaS · marketplace · news and blog · online courses · real estate · clinic · NGO · portfolio and company · client portal, CRM, ERP
@@ -94,7 +111,7 @@ Online shop · restaurant · booking · SaaS · marketplace · news and blog · 
 | `sitewright` | Orchestrates the whole project | NextCore BD |
 | `unslop` | Removes the generic AI look | Damir Sokolovsky |
 | `scroll-craft` | Scroll-driven landing pages | Nate Herk |
-| `copywriting`, `seo-audit`, `schema`, `ai-seo`, `analytics` | Copy, search and measurement | Corey Haines |
+| `copywriting`, `seo-audit`, `schema`, `ai-seo`, `link-building`, `analytics` | Copy, search and measurement | Corey Haines |
 
 Licences and attribution: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). `scroll-craft` can use a paid third-party service (kie.ai); Sitewright is instructed not to without your approval.
 

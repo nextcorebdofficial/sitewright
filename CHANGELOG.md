@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.0 (beta)
+
+- Site-type playbooks, DevOps, integrations, SEO, compliance and client-work guides.
+- 18 kinds of optimization: search and AI visibility, experience and conversion, speed.
+- Added the `link-building` companion skill.
+
 ## v0.1.0 (beta)
 
 - First public release: nine-phase full-stack workflow with approval gates.

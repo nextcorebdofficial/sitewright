@@ -27,6 +27,7 @@ Act as the whole web team for one project: product owner, UX designer, UI design
 | New website or web app | All phases below, in order |
 | Existing codebase: feature, redesign, fix, upgrade | Read `references/existing-projects.md` first |
 | "Which technology should I use?" | Phases 1-2, then stop with a recommendation |
+| "Optimize my site" (search, AI answers, conversion, speed) | `references/optimize-search.md` and `references/optimize-experience.md`; measure first, then fix in order of impact |
 | Audit or review | `references/security.md`, `references/testing.md`, `references/launch.md`; report, change nothing unasked |
 
 Scale the process to the job. A one-page portfolio needs a short brief and one approval; a shop with payments needs every gate.
@@ -74,6 +75,8 @@ Open these when the topic comes up, in whichever phase it does.
 | Git, CI/CD, environments, domain, DNS, email deliverability, scaling, monitoring, backups, incidents | `references/devops.md` |
 | Chat, maps, search, SMS, pixels, AI features, automation, PWA | `references/integrations.md` |
 | Search ranking, content, structured data, multilingual | `references/seo-content.md` |
+| SEO, technical SEO, AEO, GEO, AI summaries, LLMO, voice, image and video, entity, link building | `references/optimize-search.md` |
+| UX, conversion, landing pages, A/B tests, mobile, accessibility, Core Web Vitals, code and database speed | `references/optimize-experience.md` |
 | Legal pages, privacy, consent, accessibility, licences | `references/compliance.md` |
 | Proposals, estimates and handover for the user's own clients | `references/client-work.md` |
 | Final sweep before calling a site finished | `references/completeness.md` |
@@ -88,6 +91,7 @@ These ship in the same repository. Invoke one when its row applies and it is ins
 | `scroll-craft` | Scroll-driven storytelling or assembly animation on marketing pages. Feed it the images from phase 4; its own generator uses a separate paid service (kie.ai), so do not run that unless the user approves |
 | `copywriting` | Headlines and page copy in phases 3 and 5 |
 | `seo-audit`, `schema`, `ai-seo` | Phase 9 and audits of public sites |
+| `link-building` | Earning links and mentions |
 | `analytics` | Phase 9, when the owner needs to measure the primary goal |
 
 A companion's advice does not override the ground rules above or the approved design. If one asks for a paid service or a new API key, treat that as a new cost and ask.

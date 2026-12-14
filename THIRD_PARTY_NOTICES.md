@@ -28,6 +28,10 @@ By Corey Haines. MIT License, full text in [skills/schema/LICENSE](skills/schema
 
 By Corey Haines. MIT License, full text in [skills/ai-seo/LICENSE](skills/ai-seo/LICENSE).
 
+## link-building
+
+By Corey Haines. MIT License, full text in [skills/link-building/LICENSE](skills/link-building/LICENSE).
+
 ## analytics
 
 By Corey Haines. MIT License, full text in [skills/analytics/LICENSE](skills/analytics/LICENSE).
