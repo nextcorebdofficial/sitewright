@@ -1,6 +1,6 @@
 # Third-party notices
 
-These folders under `skills/` are other authors' work, copied without changes.
+These folders under `skills/` are other authors' work, copied without changes (licence files added where the pack keeps one at its root). Each keeps its own licence; the terms in the root `LICENSE` do not apply to them.
 
 ## unslop
 
@@ -35,3 +35,11 @@ By Corey Haines. MIT License, full text in [skills/link-building/LICENSE](skills
 ## analytics
 
 By Corey Haines. MIT License, full text in [skills/analytics/LICENSE](skills/analytics/LICENSE).
+
+## humanizer
+
+By Siqi Chen, https://github.com/blader/humanizer. MIT License, full text in [skills/humanizer/LICENSE](skills/humanizer/LICENSE).
+
+## replica-architect, replica-backend, replica-brand, replica-build, replica-deploy, replica-design, replica-diff, replica-entrepreneur, replica-launch, replica-recon, replica-test
+
+The Replica pack by Jake Schincariol, https://github.com/Jakeschincariol/replica-skill. MIT License, full text in each folder, for example [skills/replica-recon/LICENSE](skills/replica-recon/LICENSE).

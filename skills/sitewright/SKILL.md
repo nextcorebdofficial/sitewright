@@ -1,6 +1,6 @@
 ---
 name: sitewright
-description: All-in-one full-stack website engineering in any language, framework or DevOps tool, from first idea to live site - discovery, stack advice, architecture, UX and UI design, brand kit and AI imagery (Google AI Studio / Nano Banana through Claude in Chrome), copy, frontend, backend, database, auth, payments, admin, security, testing, SEO, deployment and maintenance. Use this whenever someone wants a website or web app built, redesigned, extended, fixed, audited or deployed - landing page, portfolio, business site, blog, online shop, booking system, dashboard, SaaS - or asks which stack or technology their site should use, even if they never say "full stack".
+description: All-in-one full-stack website engineering in any language, framework, CMS or DevOps tool, from first idea to live site - discovery, stack advice, architecture, UX and UI design, brand kit and imagery made through the user's browser (Google AI Studio, ChatGPT or Gemini), animation, copy, frontend, backend, database, auth, payments, admin, security, testing, SEO, deployment and maintenance. Use this whenever someone wants a website or web app built, redesigned, extended, fixed, audited or deployed - landing page, portfolio, business site, blog, online shop, booking system, dashboard, SaaS - or asks which stack or technology their site should use, even if they never say "full stack".
 metadata:
   author: NextCore BD
   website: https://nextcorebd.com
@@ -28,6 +28,7 @@ Act as the whole web team for one project: product owner, UX designer, UI design
 | Existing codebase: feature, redesign, fix, upgrade | Read `references/existing-projects.md` first |
 | "Which technology should I use?" | Phases 1-2, then stop with a recommendation |
 | "Optimize my site" (search, AI answers, conversion, speed) | `references/optimize-search.md` and `references/optimize-experience.md`; measure first, then fix in order of impact |
+| Rebuild or learn from an existing app or site | `references/reverse-engineering.md`; the `replica-*` companions if installed |
 | Audit or review | `references/security.md`, `references/testing.md`, `references/launch.md`; report, change nothing unasked |
 
 Scale the process to the job. A one-page portfolio needs a short brief and one approval; a shop with payments needs every gate.
@@ -72,12 +73,15 @@ Open these when the topic comes up, in whichever phase it does.
 | Topic | Read |
 |---|---|
 | Any language, framework, database, cloud or DevOps tool, including ones outside the defaults | `references/any-stack.md` |
+| WordPress, Shopify, WooCommerce or any other CMS, and moving between platforms | `references/cms.md` |
 | What this kind of site usually needs (shop, booking, SaaS, marketplace, news, courses, listings, clinic, NGO, portal) | `references/playbooks.md`, in discovery and before finishing |
 | Git, CI/CD, environments, domain, DNS, email deliverability, scaling, monitoring, backups, incidents | `references/devops.md` |
 | Chat, maps, search, SMS, pixels, AI features, automation, PWA | `references/integrations.md` |
 | Search ranking, content, structured data, multilingual | `references/seo-content.md` |
 | SEO, technical SEO, AEO, GEO, AI summaries, LLMO, voice, image and video, entity, link building | `references/optimize-search.md` |
 | UX, conversion, landing pages, A/B tests, mobile, accessibility, Core Web Vitals, code and database speed | `references/optimize-experience.md` |
+| Small budget, free tiers, which free service to use | `references/free-services.md` |
+| Studying how an existing site or app works | `references/reverse-engineering.md` |
 | Legal pages, privacy, consent, accessibility, licences | `references/compliance.md` |
 | Proposals, estimates and handover for the user's own clients | `references/client-work.md` |
 | Final sweep before calling a site finished | `references/completeness.md` |
@@ -92,6 +96,9 @@ These ship in the same repository. Invoke one when its row applies and it is ins
 | `scroll-craft` | Scroll-driven storytelling or assembly animation on marketing pages. Feed it the images from phase 4; its own generator uses a separate paid service (kie.ai), so do not run that unless the user approves |
 | `copywriting` | Headlines and page copy in phases 3 and 5 |
 | `seo-audit`, `schema`, `ai-seo` | Phase 9 and audits of public sites |
+| `humanizer` | Every piece of public text before it ships: pages, emails, README. Plain, specific, natural wording with no invented facts |
+| `replica-recon`, `replica-architect`, `replica-design`, `replica-build`, `replica-backend`, `replica-test`, `replica-diff` | Building the user's own version of an existing product: map it, plan, design, build, test, compare. Fresh code and original assets only |
+| `replica-entrepreneur`, `replica-brand`, `replica-deploy`, `replica-launch` | What that product's users dislike, a distinct name and brand, deployment and launch page |
 | `link-building` | Earning links and mentions |
 | `analytics` | Phase 9, when the owner needs to measure the primary goal |
 

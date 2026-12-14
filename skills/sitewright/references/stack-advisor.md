@@ -34,7 +34,7 @@ Confirm availability for the merchant's country before naming a provider. Candid
 
 ## Hosting
 
-Vercel, Netlify or Cloudflare for frontends; Supabase, Neon or managed Postgres for data; Railway, Render, Fly.io or a VPS for long-running services; shared hosting for WordPress or Laravel on a tight budget. Read the current free-tier terms: some forbid commercial use and some pause idle projects, which matters for a real client.
+Vercel, Netlify or Cloudflare for frontends; Supabase, Neon or managed Postgres for data; Railway, Render, Fly.io or a VPS for long-running services; shared hosting for WordPress or Laravel on a tight budget. Read the current free-tier terms: some forbid commercial use and some pause idle projects, which matters for a real client. Named options by need are in `free-services.md`.
 
 ## How to present it
 

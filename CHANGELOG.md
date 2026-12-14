@@ -7,6 +7,14 @@
 - Added the `link-building` companion skill.
 - Stack-agnostic guide: any language, framework, cloud or DevOps tool.
 - Animated banner.
+- Downloadable skill package for the Claude apps.
+- Documentation is now English only.
+- Reverse engineering guide.
+- Guide to free and free-tier services.
+- Added the Replica pack and Humanizer as companion skills.
+- Licence changed to MIT with the Commons Clause: free to use, not for sale. Releases up to v0.2.0 stay MIT.
+- CMS guide: WordPress, Shopify and other platforms, and migrations.
+- Images through Google AI Studio, ChatGPT or Gemini, with a layered animation method.
 
 ## v0.1.0 (beta)
 

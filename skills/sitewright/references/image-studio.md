@@ -1,31 +1,47 @@
-# Image studio: AI Studio through Claude in Chrome
+# Image studio: making images through the user's browser
 
-Claude Code writes the site; Google AI Studio makes the images, driven in the user's own signed-in browser.
+Claude Code writes the site; an image model makes the pictures, driven in the user's own signed-in browser.
+
+## Which tool
+
+| Order | Tool | Address | Notes |
+|---|---|---|---|
+| 1 | Google AI Studio | https://aistudio.google.com | Aspect ratio and resolution controls. Newest Nano Banana image model (Nano Banana 3 as of December 2026). Needs a paid API key or Google AI Pro/Ultra |
+| 2 | ChatGPT | https://chatgpt.com | Good at readable text in images and at editing an existing picture. Login required; free accounts have a small image limit |
+| 3 | Gemini | https://gemini.google.com | Uses the Gemini app's image model; may add a visible mark, check the result |
+| 4 | Manual | none | Write the prompts; the user generates and drops files into `public/assets/raw/` |
+
+Use the first one the user has access to, unless they name another. Keep one set of images on one tool so the style matches. Check the model names and limits in the page itself.
 
 ## Before the first image
 
-1. Check the browser tools exist (`mcp__claude-in-chrome__*`). In the CLI they need `claude --chrome` or `/chrome`, a direct Anthropic plan and the Claude in Chrome extension. They are not available in WSL.
-2. Plan the whole set in `.sitewright/assets.json`: id, section, prompt, references, aspect ratio, transparent or not, target file, status.
-3. Tell the user once, and get a yes: roughly how many images, that each one spends their quota or money, and that each result will be downloaded from AI Studio into the project.
-4. Open https://aistudio.google.com. If a sign-in, CAPTCHA, terms dialog, billing or API key prompt appears, stop and ask the user to handle it. Never enter credentials or accept terms for them.
-5. Select the newest Nano Banana image model shown in the model picker (Nano Banana 3 as of December 2026; check the UI). Image models there need a paid API key or a Google AI Pro/Ultra subscription. If the account has neither, use the manual fallback or ask.
+1. Check the browser tools exist (`mcp__claude-in-chrome__*`, or the browser tools your client offers). In the CLI: `claude --chrome` or `/chrome`.
+2. Plan the set in `.sitewright/assets.json`: id, section, prompt, references, aspect ratio, transparency, target file, status.
+3. Tell the user once and get a yes: how many images, that each uses their quota or money, and that results will be downloaded.
+4. Open the site in a new tab. **Stop and hand over to the user** for sign-in, CAPTCHA, a terms or "Continue" consent screen, billing or an API key prompt. Never enter credentials or accept terms for them.
 
 ## Per image
 
-1. Start a fresh chat for a new subject; stay in the same chat to make variants of it.
-2. Attach the reference images (brand board, main product). Uploads are limited to 10 MB in total.
-3. Set aspect ratio and resolution, paste the prompt, run once.
-4. Wait, then look at the result. Judge it against the reference: geometry, logo, colours, stray text, extra parts.
-5. At most three attempts per image, changing the prompt each time. Then show the user the best one and ask.
-6. Download with the download control in AI Studio. Find the new file in the browser's download folder by time, move it to the planned path, and record it in `assets.json`. Confirm the file exists and opens before marking it done.
+1. New chat for a new subject; stay in the chat to edit or make variants.
+2. Attach references (brand board, main product) where the tool allows.
+3. Write the prompt on one line (Enter sends), with size, exact text in quotes and what to leave out.
+4. Wait and look. Check spelling letter by letter, geometry, logo, colours, extra parts.
+5. At most three attempts, changing the prompt each time; then show the best and ask.
+6. Open the image full size and use its download button. Find the newest file in the download folder by time (tools name files from the chat title), move it to the planned path and record it.
 
-Browser download behaviour varies with the user's settings (a "Save as" dialog blocks automation). If a download does not appear, ask the user to save it or to turn that setting off; do not try to extract the image by other routes.
+If no file arrives (a "Save as" dialog can block it), ask the user to save it. Do not read the user's other chats or account pages.
 
-Do not read the user's other chats, files or account pages. Use only what this task needs.
+## Turning one picture into an animation
 
-## Order
+This gives moving objects from a single generated image.
 
-Brand board (approval) → logo → hero → colour variants → details and lifestyle → layers. Later images reference earlier approved ones, so consistency holds.
+1. Generate the finished picture.
+2. In the same chat, ask for an edit that removes only the moving objects and keeps everything else identical (the clean background).
+3. Compare the two images; the difference gives each object's mask. Refine with a polygon per object, and keep the original pixels outside the object area so text stays sharp.
+4. Extend lower layers a little underneath upper ones so movement leaves no gap.
+5. Animate the layers (CSS or SVG on a website; Blender, or a script, for a video or banner) with small motions that complete whole cycles, so the loop has no seam.
+6. Export: animated WebP for a README, MP4 or WebM with a poster for websites. Respect reduced motion.
+7. Look at several frames before publishing.
 
 ## Process and check
 
@@ -35,15 +51,11 @@ python <skill>/scripts/process_images.py cutout in.png out.png
 python <skill>/scripts/process_images.py web public/assets/raw public/assets/web
 ```
 
-- **Transparency**: request a transparent background, then verify with `check_images.py`. A file can look transparent and be opaque, or contain a painted checkerboard. If so, regenerate on a flat solid colour absent from the subject (pure magenta or green) and run `cutout`.
-- **Layers**: every layer must share one canvas size and line up. Run `check_images.py layers <dir>`, which writes a stacked composite; look at it next to the original. Separately generated layers often drift: regenerate, offset them in code, or drop the layer animation for a simpler reveal.
-- **Variants**: compare side by side; if geometry changed, the colour swap will visibly jump. Regenerate, or show variants as separate photos.
+- **Transparency**: a file can look transparent and be opaque, or hold a painted checkerboard. Check it; if so, regenerate on a flat colour absent from the subject and run `cutout`.
+- **Layers**: same canvas size and position. `check_images.py layers <dir>` writes a stacked preview; compare it with the original.
+- **Variants**: compare side by side; if geometry changed, regenerate or present them as separate photos.
 - Keep originals in `raw/`; ship resized WebP.
 
-## Honesty about generated images
+## Honesty
 
-Generated product pictures must match what the customer will actually receive. For a real physical product, use real photos of it as references or use the photos themselves. Never generate fake customers, staff or testimonials presented as real. Nano Banana images carry an invisible SynthID watermark and content credentials.
-
-## Manual fallback (no Chrome tools or no access)
-
-Write `.sitewright/image-prompts.md` with each prompt, its references, settings and target filename. The user generates them anywhere, drops them into `public/assets/raw/`, and you continue with the check and processing steps. The site can also ship with real photos or typography-only design.
+Product pictures must match what the customer receives; prefer real photos of real products. Never present generated people or testimonials as real. Follow each tool's usage terms. Some tools embed invisible provenance marks; do not remove them on purpose.
