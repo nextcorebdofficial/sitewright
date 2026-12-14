@@ -4,9 +4,19 @@ Goal: understand the business well enough to make good technical and design deci
 
 ## How to ask
 
-- Plain language, batches of 3-5, each with a default so "you decide" is an easy answer.
+- Plain language, at most five questions in a reply. Two things asked in one item count as two. Give each a default so "you decide" is an easy answer.
 - First read whatever exists: documents, a current site, a brand folder, social pages the user points to. Never ask what you can read.
 - Stop once the brief can be filled. Unknowns that do not change the design become written assumptions.
+
+## First reply when you know nothing
+
+Ask these five, one line each, without adding sub-questions, options that ask something new, or a sixth item:
+
+1. What does the business offer, and what is it called?
+2. What should a visitor do on the site: buy, book, call, or something else? (default: contact you)
+3. Which country are your customers in? (default: yours, in the language you wrote)
+4. Do you have a logo or photos? (default: I propose a look and placeholders)
+5. What can you spend each month on running it? (default: as close to free as possible)
 
 ## What the brief needs
 

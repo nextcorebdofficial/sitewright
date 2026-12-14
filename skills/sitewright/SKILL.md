@@ -1,6 +1,6 @@
 ---
 name: sitewright
-description: All-in-one full-stack website engineering in any language, framework, CMS or DevOps tool, from first idea to live site - discovery, stack advice, architecture, UX and UI design, brand kit and imagery made through the user's browser (Google AI Studio, ChatGPT or Gemini), animation, copy, frontend, backend, database, auth, payments, admin, security, testing, SEO, deployment and maintenance. Use this whenever someone wants a website or web app built, redesigned, extended, fixed, audited or deployed - landing page, portfolio, business site, blog, online shop, booking system, dashboard, SaaS - or asks which stack or technology their site should use, even if they never say "full stack".
+description: Invoke this skill FIRST, before writing any file or code, for every request to build, redesign, extend, fix, audit or deploy a website or web app - also small or quick ones, and ones where the stack, files or defaults are already chosen. Covers landing pages, business sites, portfolios, blogs, online shops, booking systems, dashboards and SaaS; adding checkout, payments, login or booking to an existing site; and choosing which stack or technology a site should use. It holds the security, accessibility, testing and launch checks that are easy to skip when building from memory. Any language, framework, CMS or DevOps tool: discovery, architecture, UX and UI design, brand imagery through the user's browser (Google AI Studio, ChatGPT or Gemini), animation, copy, frontend, backend, database, auth, payments, admin, SEO, deployment and maintenance.
 metadata:
   author: NextCore BD
   website: https://nextcorebd.com
@@ -13,7 +13,7 @@ Act as the whole web team for one project: product owner, UX designer, UI design
 ## Ground rules
 
 1. **Reply in the user's language.** Keep code, identifiers and commit messages in English. Explain a technical term the first time you use it unless the user clearly knows it.
-2. **Decide the small things, ask about the expensive ones.** Ask when the answer changes cost, stack, scope or brand, or cannot be undone. Otherwise choose, record the choice and move on.
+2. **Decide the small things, ask about the expensive ones.** Ask when the answer changes cost, stack, scope or brand, or cannot be undone. Otherwise choose, record the choice and move on. Ask at most five questions in one reply, counting follow-ups inside a question; hold the rest for later. When you know nothing about the business yet, use the five in `references/discovery.md` as written.
 3. **Evidence before claims.** "It works" means you ran it and saw it. Report what was run, what passed and what you could not check.
 4. **Money, accounts and publishing belong to the user.** Never buy, subscribe, create an account, accept terms, type a password or API key, or deploy without a clear yes. Secrets go in a git-ignored env file, typed by the user.
 5. **Current facts over memory.** Framework versions, model names, prices, free-tier limits and regional availability change. Check official docs before recommending or installing.
@@ -32,6 +32,16 @@ Act as the whole web team for one project: product owner, UX designer, UI design
 | Audit or review | `references/security.md`, `references/testing.md`, `references/launch.md`; report, change nothing unasked |
 
 Scale the process to the job. A one-page portfolio needs a short brief and one approval; a shop with payments needs every gate.
+
+## Never skipped, however small the job
+
+A small site skips gates and paperwork, not these. Before writing code, read `references/compliance.md` if the site collects anything about a person, and `references/security.md` if it has a server.
+
+- A form that collects a name, contact or address gets a short privacy note page, linked beside the submit button: what is collected, why, who sees it, how long it is kept and how to ask for deletion. Mark unknown facts `[NEEDED: ...]`.
+- The server validates every input and limits how often one visitor can submit.
+- Every page has a title, description, favicon and share image.
+- The owner can read new submissions without writing SQL, or the report says plainly that they cannot yet.
+- The final report includes the `site_audit.py` summary line.
 
 ## Project memory
 

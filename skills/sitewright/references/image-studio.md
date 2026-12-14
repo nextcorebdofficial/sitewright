@@ -6,7 +6,7 @@ Claude Code writes the site; an image model makes the pictures, driven in the us
 
 | Order | Tool | Address | Notes |
 |---|---|---|---|
-| 1 | Google AI Studio | https://aistudio.google.com | Aspect ratio and resolution controls. Newest Nano Banana image model (Nano Banana 3 as of December 2026). Needs a paid API key or Google AI Pro/Ultra |
+| 1 | Google AI Studio | https://aistudio.google.com | Aspect ratio and resolution controls. The newest image model (Nano Banana 3, December 2026) is marked Paid; Nano Banana 2 Lite generated an image without payment when checked. Read the tag in the model picker, and never add a key or billing for the user |
 | 2 | ChatGPT | https://chatgpt.com | Good at readable text in images and at editing an existing picture. Login required; free accounts have a small image limit |
 | 3 | Gemini | https://gemini.google.com | Uses the Gemini app's image model; may add a visible mark, check the result |
 | 4 | Manual | none | Write the prompts; the user generates and drops files into `public/assets/raw/` |

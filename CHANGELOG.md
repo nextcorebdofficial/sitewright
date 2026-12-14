@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.0
+
+- The skill now starts on small website requests too. A trigger test with a ready-made stack went from 0 of 4 runs to 4 of 4
+- Small builds no longer drop the privacy note, submission limit, share image or a way to read submissions
+- The opening discovery reply asks at most five questions
+- Image guide: which AI Studio image model is paid
+- New behaviour test `build-triggers`; all four cases passed 3 of 3 runs with Claude Sonnet
+
 ## v0.6.0
 
 - Two more demos: a pottery shop with test payments and a dental appointment booking
