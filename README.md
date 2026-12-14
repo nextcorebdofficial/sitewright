@@ -6,12 +6,15 @@
 
 **Describe the website you need. Sitewright plans it, designs it, builds it and checks it.**
 
+[![Checks](https://github.com/nextcorebdofficial/sitewright/actions/workflows/checks.yml/badge.svg)](https://github.com/nextcorebdofficial/sitewright/actions/workflows/checks.yml)
+[![Latest release](https://img.shields.io/github/v/release/nextcorebdofficial/sitewright)](https://github.com/nextcorebdofficial/sitewright/releases/latest)
+[![Live demo](https://img.shields.io/badge/live-demo-ff6b3d.svg)](https://nextcorebdofficial.github.io/sitewright/demo/)
 [![Free to use, not for sale](https://img.shields.io/badge/License-Free_to_use%2C_not_for_sale-green.svg)](LICENSE)
 [![Status: beta](https://img.shields.io/badge/status-beta-orange.svg)](#project-status)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![GitHub stars](https://img.shields.io/github/stars/nextcorebdofficial/sitewright?style=social)](https://github.com/nextcorebdofficial/sitewright/stargazers)
 
-[Install](#install) · [What it does](#what-it-does) · [FAQ](#faq) · [nextcorebd.com](https://nextcorebd.com)
+[**Live demo**](https://nextcorebdofficial.github.io/sitewright/demo/) · [Install](#install) · [What it does](#what-it-does) · [Website](https://nextcorebdofficial.github.io/sitewright/) · [FAQ](#faq) · [nextcorebd.com](https://nextcorebd.com)
 
 </div>
 
@@ -28,6 +31,28 @@ Then, in an empty folder:
 ```
 /sitewright:sitewright I want an online shop for my handmade leather bags
 ```
+
+For Cursor, Codex and other agents that read skills:
+
+```
+npx skills add nextcorebdofficial/sitewright
+```
+
+## See a site made this way
+
+[![The Morning Crust bakery demo on a desktop and a phone](assets/demo-screens.webp)](https://nextcorebdofficial.github.io/sitewright/demo/)
+
+A pre-order site for a fictional bakery: menu, basket, pickup slots, a FastAPI and SQLite backend that sets every price on the server, an order list for the baker, and tests. [Open it](https://nextcorebdofficial.github.io/sitewright/demo/) or [read the code](examples/bakery-demo). The hosted copy has no server, so it sends nothing.
+
+## The launch check
+
+Before calling a site finished, Sitewright runs a script on it. It works on any stack, needs only Python and also runs on its own:
+
+```bash
+python skills/sitewright/scripts/site_audit.py https://your-site.example
+```
+
+It fails on broken links and files, missing page titles, images without alt text, form fields without labels and placeholder text left behind. It warns about missing search and sharing tags, heavy images, missing security headers and stock phrases.
 
 ## Things you can ask
 
@@ -129,12 +154,13 @@ Installed this way, the command is `/sitewright`. Copying replaces skills that h
 
 ## Project status
 
-**Beta.** The image scripts are tested and the plugin installs. We have not yet run a full website build from start to finish with it, including image generation in the browser. Please [tell us what breaks](https://github.com/nextcorebdofficial/sitewright/issues).
+**Beta.** The scripts and the demo are tested on every push and the plugin installs. The demo was built by following the skill's phases, with images generated in ChatGPT through the browser. The image route through Google AI Studio and Gemini is not yet tested. Please [tell us what breaks](https://github.com/nextcorebdofficial/sitewright/issues).
 
-- [ ] A finished example site with screenshots
+- [x] A finished example site with screenshots
+- [ ] More example sites (shop with payments, clinic booking)
 - [ ] A recorded run of the browser image workflow
 - [ ] More stack playbooks and regional payment guides
-- [ ] Published test results
+- [ ] Published test results for the skill itself
 
 ## FAQ
 

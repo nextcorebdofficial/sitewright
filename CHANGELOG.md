@@ -1,11 +1,22 @@
 # Changelog
 
+## v0.4.0
+
+- Launch check script (`site_audit.py`) for any built folder or URL
+- Product sheet slicing script (`slice_sheet.py`)
+- Bakery demo with backend and tests, live on GitHub Pages
+- Project website, automated checks on every push
+- Install for other agents with `npx skills add`
+
 ## v0.2.0 (beta)
 
 - Site-type playbooks, DevOps, integrations, SEO, compliance and client-work guides.
 - 18 kinds of optimization: search and AI visibility, experience and conversion, speed.
 - Added the `link-building` companion skill.
 - Stack-agnostic guide: any language, framework, cloud or DevOps tool.
+
+## v0.3.0 (beta)
+
 - Animated banner.
 - Downloadable skill package for the Claude apps.
 - Documentation is now English only.

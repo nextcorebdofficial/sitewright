@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Orders: Morning Crust (demo)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Orders</h1>
+    <form id="login">
+      <label class="wide">Admin token <input name="token" type="password" autocomplete="current-password" required></label>
+      <button class="button wide" type="submit">Show orders</button>
+    </form>
+    <p id="admin-message" role="alert"></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Pickup</th><th>Code</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+  <script src="admin.js" defer></script>
+</body>
+</html>

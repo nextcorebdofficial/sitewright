@@ -29,7 +29,17 @@ Use the first one the user has access to, unless they name another. Keep one set
 5. At most three attempts, changing the prompt each time; then show the best and ask.
 6. Open the image full size and use its download button. Find the newest file in the download folder by time (tools name files from the chat title), move it to the planned path and record it.
 
-If no file arrives (a "Save as" dialog can block it), ask the user to save it. Do not read the user's other chats or account pages.
+If the browser stops answering while the machine is busy (a render or build running), wait for that work to finish before retrying. If no file arrives (a "Save as" dialog can block it), ask the user to save it. Do not read the user's other chats or account pages.
+
+## Many products from one picture
+
+When free quota is small, ask for one sheet: "an exact grid of 3 columns by 2 rows with thin white gaps, same background and light in every cell, one item per cell", listing the items left to right. Then split it:
+
+```
+python <skill>/scripts/slice_sheet.py sheet.png public/assets/web --cols 3 --rows 2 --names bread,bun,tart,roll,loaf,cake
+```
+
+Look at every cut file. Check that each picture matches its written description (icing, colour, size, count) and change the text or regenerate when it does not.
 
 ## Turning one picture into an animation
 
@@ -47,6 +57,7 @@ This gives moving objects from a single generated image.
 
 ```
 python <skill>/scripts/check_images.py public/assets
+python <skill>/scripts/slice_sheet.py sheet.png public/assets/web --cols 3 --rows 2 --names a,b,c,d,e,f
 python <skill>/scripts/process_images.py cutout in.png out.png
 python <skill>/scripts/process_images.py web public/assets/raw public/assets/web
 ```

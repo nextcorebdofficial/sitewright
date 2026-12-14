@@ -1,0 +1,84 @@
+import importlib.util
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+SCRIPTS = Path(__file__).parents[1] / "skills" / "sitewright" / "scripts"
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+audit = load("site_audit")
+
+GOOD = """<!doctype html><html lang="en"><head><title>Shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Bread.">
+<meta property="og:title" content="Shop"><meta property="og:image" content="a.png"><link rel="icon" href="a.png">
+</head><body><h1>Bread</h1><img src="a.png" alt="" width="1" height="1">
+<label>Name <input name="n"></label><label for="p">Phone</label><input id="p">
+<a href="about.html#x">About</a> <a href="mailto:a@b.c">Mail</a> <a href="https://example.com/x">Out</a></body></html>"""
+
+BAD = """<html><head></head><body><h1>Elevate your mornings \U0001F680</h1><p>Lorem ipsum</p>
+<img src="gone.png"><input name="q"><a href="missing.html">x</a></body></html>"""
+
+
+def site(tmp_path, html):
+    (tmp_path / "a.png").write_bytes(b"x")
+    (tmp_path / "index.html").write_text(html, encoding="utf-8")
+    (tmp_path / "about.html").write_text(GOOD, encoding="utf-8")
+    return tmp_path
+
+
+def messages(found, level):
+    return " | ".join(m for l, _, m in found if l == level)
+
+
+def test_clean_site_passes(tmp_path):
+    pages, found = audit.audit_folder(site(tmp_path, GOOD), 300)
+    assert pages == 2 and found == []
+    assert audit.main([str(tmp_path), "--strict"]) == 0
+
+
+def test_bad_page_is_caught(tmp_path):
+    _, found = audit.audit_folder(site(tmp_path, BAD), 300)
+    fails, warns = messages(found, "FAIL"), messages(found, "WARN")
+    for text in ("no <title>", "lang", "viewport", "no alt", "no label: q", "lorem ipsum", "missing.html", "gone.png"):
+        assert text in fails
+    for text in ("meta description", "elevate your", "emoji", "width and height", "favicon"):
+        assert text in warns
+    assert audit.main([str(tmp_path)]) == 1
+
+
+def test_unreadable_target(tmp_path):
+    assert audit.main([str(tmp_path / "nothing")]) == 2
+
+
+def test_url_mode(tmp_path):
+    site(tmp_path, GOOD.replace("about.html#x", "nope.html"))
+    handler = partial(SimpleHTTPRequestHandler, directory=str(tmp_path))
+    handler.func.log_message = lambda *a: None
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        _, found = audit.audit_url(f"http://127.0.0.1:{server.server_port}/", 10, 300)
+    finally:
+        server.shutdown()
+    assert "404" in messages(found, "FAIL")
+    assert "Content-Security-Policy" in messages(found, "WARN")
+
+
+def test_slice_sheet(tmp_path):
+    Image = pytest.importorskip("PIL.Image")
+    slicer = load("slice_sheet")
+    Image.new("RGB", (300, 200), "red").save(tmp_path / "s.png")
+    out = slicer.slice_sheet(tmp_path / "s.png", tmp_path / "o", 3, 2, list("abcdef"), width=64)
+    assert len(out) == 6 and Image.open(out[0]).size == (64, 48)
+    with pytest.raises(ValueError):
+        slicer.slice_sheet(tmp_path / "s.png", tmp_path / "o", 2, 1, ["a", "../b"])

@@ -1,0 +1,7 @@
+{
+  "tool": "ChatGPT image generation, in the owner's browser",
+  "assets": [
+    {"id": "hero", "file": "static/img/hero.webp", "aspect": "3:2", "status": "used", "prompt": "Photorealistic hero photograph for a small artisan bakery website: sourdough loaves, croissants and cinnamon buns on a rustic oak table, warm morning light from the right, cream plaster wall, empty space on the left third, no people, text or logos."},
+    {"id": "products", "file": "static/img/{sourdough,croissant,cinnamon,baguette,rye,tart}.webp", "aspect": "4:3 crops of a 3x2 sheet", "status": "used", "prompt": "Product photo sheet, exact grid of 3 by 2 equal cells with thin white gaps, same cream background and light, one bakery item per cell: sourdough loaf, croissant, cinnamon bun, baguette, sliced seeded rye, berry custard tart. No text or logos."}
+  ]
+}

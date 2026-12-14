@@ -55,7 +55,7 @@ Read these before doing anything in a project that has them. Update `progress.md
 | 5 | Frontend and content | `references/frontend.md` | every page and state renders on phone and desktop | |
 | 6 | Backend and data | `references/backend.md` | real flows work end to end locally | |
 | 7 | Security | `references/security.md` | checklist passed or gaps reported | |
-| 8 | Testing and quality | `references/testing.md` | build, tests and browser checks pass | |
+| 8 | Testing and quality | `references/testing.md` | build, tests and browser checks pass, `scripts/site_audit.py` shows 0 fail | |
 | 9 | Launch and handoff | `references/launch.md` | live if wanted, documented | yes, before deploy |
 
 Read a reference when you reach its phase, not all at once. Skip phase 4 or 6 when the project does not need it, and say why.
@@ -116,7 +116,13 @@ If the same fix fails three times, stop. Say what was tried and what was seen, a
 
 End a build with: what was built; how to run it; the address if deployed; what was verified and how; what is not done or not verified; content the user still owes; monthly running cost; and the one or two improvements worth making next.
 
-Before writing the report, run `references/completeness.md` and include what is missing.
+Before writing the report, run the launch check on the built folder or the running address, fix every FAIL, and paste the summary line into the report:
+
+```
+python <skill>/scripts/site_audit.py <build folder or URL>
+```
+
+Then run `references/completeness.md` and include what is missing. The script covers only what a machine can see; it does not replace looking at the pages.
 
 ## Honest limits
 

@@ -1,0 +1,8 @@
+[
+  {"id": "sourdough", "name": "Country sourdough", "description": "Slow fermented for 24 hours. 800 g loaf.", "price_cents": 750, "image": "img/sourdough.webp"},
+  {"id": "croissant", "name": "Butter croissant", "description": "Laminated by hand, baked each morning.", "price_cents": 350, "image": "img/croissant.webp"},
+  {"id": "cinnamon", "name": "Cinnamon bun", "description": "Soft dough, dark sugar and a thin glaze.", "price_cents": 400, "image": "img/cinnamon.webp"},
+  {"id": "baguette", "name": "Baguette", "description": "Crisp crust, open crumb. Best the same day.", "price_cents": 300, "image": "img/baguette.webp"},
+  {"id": "rye", "name": "Seeded rye", "description": "Rye with sunflower, flax and pumpkin seeds.", "price_cents": 800, "image": "img/rye.webp"},
+  {"id": "tart", "name": "Berry tart", "description": "Custard and seasonal berries in a short crust.", "price_cents": 550, "image": "img/tart.webp"}
+]
