@@ -1,0 +1,10 @@
+{
+  "name": "sitewright",
+  "version": "0.3.0",
+  "description": "All-in-one full-stack website builder: any language, any stack, from first idea to live site.",
+  "author": { "name": "NextCore BD", "url": "https://nextcorebd.com" },
+  "homepage": "https://nextcorebd.com",
+  "repository": "https://github.com/nextcorebdofficial/sitewright",
+  "license": "MIT",
+  "keywords": ["website", "full-stack", "ui-ux", "seo", "devops"]
+}

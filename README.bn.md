@@ -24,6 +24,10 @@ Sitewright একটি ওপেন সোর্স স্কিল, যা প
 
 সাথে আছে অনলাইন শপ, রেস্টুরেন্ট, বুকিং, SaaS, মার্কেটপ্লেস, নিউজ, কোর্স, রিয়েল এস্টেট, ক্লিনিক, NGO ও CRM/ERP-এর আলাদা গাইড। ক্লায়েন্টের জন্য প্রপোজাল আর এস্টিমেটও লিখতে পারে।
 
+## যেকোনো ভাষা, যেকোনো স্ট্যাক
+
+কোনো একটা ফ্রেমওয়ার্কে আটকে নেই। আপনার প্রজেক্টে যা আছে সেটা ধরে কাজ করে: JavaScript, TypeScript, Python, PHP, Ruby, Java, C#, Go, Rust; React, Next.js, Vue, Laravel, Django; Docker, Kubernetes, Terraform, GitHub Actions; AWS, Google Cloud, Azure, Cloudflare, Vercel বা নিজের সার্ভার।
+
 ## ১৮ ধরনের অপটিমাইজেশন
 
 **গুগল ও AI-তে খুঁজে পাওয়া:** SEO, টেকনিক্যাল SEO, AEO, GEO, AIO, LLMO, ভয়েস সার্চ, ছবি ও ভিডিও SEO, এনটিটি অপটিমাইজেশন, লিংক বিল্ডিং।
@@ -35,6 +39,14 @@ Sitewright একটি ওপেন সোর্স স্কিল, যা প
 সাইটের ভেতরের কাজগুলো করে ও মেপে দেখায়। র‍্যাঙ্কিং বা AI উত্তরে আসা সার্চ ইঞ্জিন আর প্রতিযোগীদের ওপরও নির্ভর করে, তাই তার গ্যারান্টি কোনো টুল দিতে পারে না।
 
 ## ইনস্টল
+
+Claude Code-এর ভেতরে এক লাইনে (2.1.275 বা নতুন):
+
+```
+/plugin install sitewright --marketplace nextcorebdofficial/sitewright
+```
+
+অথবা হাতে কপি করুন।
 
 Windows (PowerShell):
 

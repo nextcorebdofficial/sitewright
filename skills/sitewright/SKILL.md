@@ -1,6 +1,6 @@
 ---
 name: sitewright
-description: Full-stack website engineering from first idea to live site - discovery, stack advice, architecture, UX and UI design, brand kit and AI imagery (Google AI Studio / Nano Banana through Claude in Chrome), copy, frontend, backend, database, auth, payments, admin, security, testing, SEO, deployment and maintenance. Use this whenever someone wants a website or web app built, redesigned, extended, fixed, audited or deployed - landing page, portfolio, business site, blog, online shop, booking system, dashboard, SaaS - or asks which stack or technology their site should use, even if they never say "full stack".
+description: All-in-one full-stack website engineering in any language, framework or DevOps tool, from first idea to live site - discovery, stack advice, architecture, UX and UI design, brand kit and AI imagery (Google AI Studio / Nano Banana through Claude in Chrome), copy, frontend, backend, database, auth, payments, admin, security, testing, SEO, deployment and maintenance. Use this whenever someone wants a website or web app built, redesigned, extended, fixed, audited or deployed - landing page, portfolio, business site, blog, online shop, booking system, dashboard, SaaS - or asks which stack or technology their site should use, even if they never say "full stack".
 metadata:
   author: NextCore BD
   website: https://nextcorebd.com
@@ -71,6 +71,7 @@ Open these when the topic comes up, in whichever phase it does.
 
 | Topic | Read |
 |---|---|
+| Any language, framework, database, cloud or DevOps tool, including ones outside the defaults | `references/any-stack.md` |
 | What this kind of site usually needs (shop, booking, SaaS, marketplace, news, courses, listings, clinic, NGO, portal) | `references/playbooks.md`, in discovery and before finishing |
 | Git, CI/CD, environments, domain, DNS, email deliverability, scaling, monitoring, backups, incidents | `references/devops.md` |
 | Chat, maps, search, SMS, pixels, AI features, automation, PWA | `references/integrations.md` |

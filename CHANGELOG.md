@@ -5,6 +5,8 @@
 - Site-type playbooks, DevOps, integrations, SEO, compliance and client-work guides.
 - 18 kinds of optimization: search and AI visibility, experience and conversion, speed.
 - Added the `link-building` companion skill.
+- Stack-agnostic guide: any language, framework, cloud or DevOps tool.
+- Animated banner.
 
 ## v0.1.0 (beta)
 

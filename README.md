@@ -33,6 +33,14 @@ Asking an AI for "a website" usually gets you one page that looks like every oth
 
 ## Quick start
 
+One line inside Claude Code (2.1.275 or later):
+
+```
+/plugin install sitewright --marketplace nextcorebdofficial/sitewright
+```
+
+Or copy the skills manually.
+
 Windows (PowerShell):
 
 ```powershell
@@ -82,6 +90,10 @@ You approve the brief, the stack, the design, the brand kit and the deployment. 
 - **Quality:** security checklist, unit and end-to-end tests, browser checks, A to Z completeness sweep
 - **Launch:** CI/CD, domain, DNS, SSL, email deliverability, SEO, backups, monitoring, handover
 - **Business:** legal page drafts, client proposals, estimates, maintenance
+
+### Any language, any stack
+
+Sitewright is not tied to one framework. It detects what your project uses and works in it: JavaScript, TypeScript, Python, PHP, Ruby, Java, C#, Go, Rust and more; React, Next.js, Vue, Svelte, Angular, Laravel, Django, FastAPI, Rails, Spring, ASP.NET; WordPress and Shopify; Docker, Kubernetes, Terraform, Ansible, GitHub Actions, GitLab CI; AWS, Google Cloud, Azure, Cloudflare, Vercel or your own VPS.
 
 ### 18 kinds of optimization
 

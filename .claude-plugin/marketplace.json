@@ -1,0 +1,12 @@
+{
+  "name": "nextcorebd",
+  "owner": { "name": "NextCore BD", "url": "https://nextcorebd.com" },
+  "metadata": { "description": "Open-source skills by NextCore BD" },
+  "plugins": [
+    {
+      "name": "sitewright",
+      "source": "./",
+      "description": "All-in-one full-stack website builder with companion skills for UI polish, scroll pages, copy and SEO."
+    }
+  ]
+}
