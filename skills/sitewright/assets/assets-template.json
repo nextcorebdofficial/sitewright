@@ -1,0 +1,16 @@
+{
+  "model": "",
+  "images": [
+    {
+      "id": "hero",
+      "section": "home hero",
+      "prompt": "",
+      "references": ["brand-board"],
+      "aspect_ratio": "4:5",
+      "transparent": false,
+      "file": "public/assets/raw/hero.png",
+      "status": "planned",
+      "attempts": 0
+    }
+  ]
+}
