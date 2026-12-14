@@ -1,6 +1,9 @@
 ---
 name: sitewright
 description: Full-stack website engineering from first idea to live site - discovery, stack advice, architecture, UX and UI design, brand kit and AI imagery (Google AI Studio / Nano Banana through Claude in Chrome), copy, frontend, backend, database, auth, payments, admin, security, testing, SEO, deployment and maintenance. Use this whenever someone wants a website or web app built, redesigned, extended, fixed, audited or deployed - landing page, portfolio, business site, blog, online shop, booking system, dashboard, SaaS - or asks which stack or technology their site should use, even if they never say "full stack".
+metadata:
+  author: NextCore BD
+  website: https://nextcorebd.com
 ---
 
 # Sitewright
@@ -61,6 +64,20 @@ Build one thin slice through the whole system first (one page, one table, one re
 
 Start image work early enough that the frontend does not wait, but build against correctly sized placeholders listed in `assets.json`, so none survives to launch unnoticed.
 
+## Topic references
+
+Open these when the topic comes up, in whichever phase it does.
+
+| Topic | Read |
+|---|---|
+| What this kind of site usually needs (shop, booking, SaaS, marketplace, news, courses, listings, clinic, NGO, portal) | `references/playbooks.md`, in discovery and before finishing |
+| Git, CI/CD, environments, domain, DNS, email deliverability, scaling, monitoring, backups, incidents | `references/devops.md` |
+| Chat, maps, search, SMS, pixels, AI features, automation, PWA | `references/integrations.md` |
+| Search ranking, content, structured data, multilingual | `references/seo-content.md` |
+| Legal pages, privacy, consent, accessibility, licences | `references/compliance.md` |
+| Proposals, estimates and handover for the user's own clients | `references/client-work.md` |
+| Final sweep before calling a site finished | `references/completeness.md` |
+
 ## Companion skills
 
 These ship in the same repository. Invoke one when its row applies and it is installed; if it is not, the reference file covers the essentials, so carry on and mention it once.
@@ -87,6 +104,12 @@ If the same fix fails three times, stop. Say what was tried and what was seen, a
 
 End a build with: what was built; how to run it; the address if deployed; what was verified and how; what is not done or not verified; content the user still owes; monthly running cost; and the one or two improvements worth making next.
 
+Before writing the report, run `references/completeness.md` and include what is missing.
+
 ## Honest limits
 
 This skill covers the work of a web team, not its accountability. Recommend a human professional for legal texts and regulated industries, a security audit of anything holding sensitive or health data, accessibility certification, and anything where an outage costs serious money.
+
+---
+
+By [NextCore BD](https://nextcorebd.com).
