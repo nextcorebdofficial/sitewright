@@ -1,0 +1,11 @@
+{
+  "tool": "ChatGPT image generation, in the owner's browser",
+  "assets": [
+    {
+      "id": "hero",
+      "file": "static/img/hero.webp",
+      "status": "used",
+      "prompt": "Small modern dental clinic reception, oak desk, teal wall, daylight, no people, text or logos."
+    }
+  ]
+}

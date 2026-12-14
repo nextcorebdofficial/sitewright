@@ -17,5 +17,9 @@ jobs:
       - run: python -m pytest -q tests
       - run: python -m pytest -q test_app.py
         working-directory: examples/bakery-demo
+      - run: python -m pytest -q test_app.py
+        working-directory: examples/shop-demo
+      - run: python -m pytest -q test_app.py
+        working-directory: examples/clinic-demo
       - run: python site/build.py
       - run: python skills/sitewright/scripts/site_audit.py _pages --strict

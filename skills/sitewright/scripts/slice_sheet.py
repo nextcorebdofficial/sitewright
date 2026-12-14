@@ -15,7 +15,18 @@ except ImportError:
     sys.exit("Pillow is required: pip install pillow")
 
 
-def slice_sheet(sheet, out, cols, rows, names, aspect=4 / 3, width=640, inset=0.015):
+def widen(cell, new_width):
+    """Add background at the sides by stretching the edge columns, so tall items are not cut."""
+    pad = (new_width - cell.width) // 2
+    canvas = Image.new("RGB", (new_width, cell.height))
+    canvas.paste(cell.crop((0, 0, 1, cell.height)).resize((pad, cell.height)), (0, 0))
+    rest = new_width - pad - cell.width
+    canvas.paste(cell.crop((cell.width - 1, 0, cell.width, cell.height)).resize((rest, cell.height)), (pad + cell.width, 0))
+    canvas.paste(cell, (pad, 0))
+    return canvas
+
+
+def slice_sheet(sheet, out, cols, rows, names, aspect=4 / 3, width=640, inset=0.015, contain=False):
     if len(names) != cols * rows:
         raise ValueError(f"need {cols * rows} names, got {len(names)}")
     image = Image.open(sheet).convert("RGB")
@@ -30,6 +41,8 @@ def slice_sheet(sheet, out, cols, rows, names, aspect=4 / 3, width=640, inset=0.
         # The inset removes the gap lines between cells.
         cell = image.crop((round(x + cell_w * inset), round(y + cell_h * inset),
                            round(x + cell_w * (1 - inset)), round(y + cell_h * (1 - inset))))
+        if contain and cell.width / cell.height < aspect:
+            cell = widen(cell, round(cell.height * aspect))
         w, h = cell.size
         if w / h > aspect:
             w = round(h * aspect)
@@ -58,10 +71,11 @@ def main(argv=None):
     parser.add_argument("--aspect", type=ratio, default=4 / 3, help="for example 4:3 or 1:1")
     parser.add_argument("--width", type=int, default=640)
     parser.add_argument("--inset", type=float, default=0.015, help="share of each cell trimmed per side")
+    parser.add_argument("--contain", action="store_true", help="extend the background sideways instead of cutting tall items")
     a = parser.parse_args(argv)
     try:
         for path in slice_sheet(a.sheet, a.out, a.cols, a.rows, [n.strip() for n in a.names.split(",")],
-                                a.aspect, a.width, a.inset):
+                                a.aspect, a.width, a.inset, a.contain):
             print(path)
     except (OSError, ValueError) as error:
         sys.exit(str(error))

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.0
+
+- Two more demos: a pottery shop with test payments and a dental appointment booking
+- Product images in the demos no longer stretch to their full height
+- `slice_sheet.py --contain` keeps tall items whole
+
 ## v0.5.0
 
 - `seo_files.py`: sitemap, robots.txt and llms.txt for any built site

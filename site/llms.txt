@@ -4,5 +4,5 @@
 
 - Repository: https://github.com/nextcorebdofficial/sitewright
 - Install in Claude Code: /plugin install sitewright --marketplace nextcorebdofficial/sitewright
-- Demo site: https://nextcorebdofficial.github.io/sitewright/demo/
+- Demo sites: https://nextcorebdofficial.github.io/sitewright/demo/ (bakery), https://nextcorebdofficial.github.io/sitewright/shop/ (shop), https://nextcorebdofficial.github.io/sitewright/clinic/ (clinic booking)
 - Licence: MIT with the Commons Clause (free to use, not for sale)

@@ -1,0 +1,8 @@
+[
+  {"id": "mug", "name": "Speckled mug", "description": "Holds 350 ml. Cream glaze with iron speckles.", "price_cents": 2400, "image": "img/mug.webp", "stock": 12},
+  {"id": "bowl", "name": "Deep blue bowl", "description": "18 cm wide, for ramen or salad.", "price_cents": 3200, "image": "img/bowl.webp", "stock": 8},
+  {"id": "plate", "name": "Dinner plate", "description": "27 cm, flat and off white.", "price_cents": 2800, "image": "img/plate.webp", "stock": 20},
+  {"id": "vase", "name": "Terracotta vase", "description": "28 cm tall, glazed inside to hold water.", "price_cents": 5400, "image": "img/vase.webp", "stock": 4},
+  {"id": "teapot", "name": "Moss teapot", "description": "One litre, with a drip-free spout.", "price_cents": 6800, "image": "img/teapot.webp", "stock": 3},
+  {"id": "planter", "name": "Sand planter", "description": "14 cm pot. Plant not included.", "price_cents": 2200, "image": "img/planter.webp", "stock": 10}
+]

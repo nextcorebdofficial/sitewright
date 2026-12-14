@@ -39,7 +39,7 @@ When free quota is small, ask for one sheet: "an exact grid of 3 columns by 2 ro
 python <skill>/scripts/slice_sheet.py sheet.png public/assets/web --cols 3 --rows 2 --names bread,bun,tart,roll,loaf,cake
 ```
 
-Look at every cut file. Check that each picture matches its written description (icing, colour, size, count) and change the text or regenerate when it does not.
+Look at every cut file; if a tall item lost its top or bottom, run again with `--contain`. Check that each picture matches its written description (icing, colour, size, count) and change the text or regenerate when it does not.
 
 ## Turning one picture into an animation
 

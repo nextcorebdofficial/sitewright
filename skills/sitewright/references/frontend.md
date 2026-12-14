@@ -40,3 +40,7 @@ Say what it is, for whom and what to do next. Buttons name the action ("Book a t
 ## SEO basics while building
 
 Unique title and description per page, Open Graph image, canonical URL, sitemap, robots file, descriptive URLs, structured data that matches visible content.
+
+## Images in layouts
+
+Keep `width` and `height` on every image, and set `height: auto` wherever CSS sets its width or aspect ratio; otherwise the attribute wins and the picture is stretched tall and cropped. Look at cards with their real images at phone width.

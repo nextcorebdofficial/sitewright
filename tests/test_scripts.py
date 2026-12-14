@@ -80,6 +80,8 @@ def test_slice_sheet(tmp_path):
     Image.new("RGB", (300, 200), "red").save(tmp_path / "s.png")
     out = slicer.slice_sheet(tmp_path / "s.png", tmp_path / "o", 3, 2, list("abcdef"), width=64)
     assert len(out) == 6 and Image.open(out[0]).size == (64, 48)
+    tall = slicer.slice_sheet(tmp_path / "s.png", tmp_path / "c", 3, 1, list("abc"), width=64, contain=True)
+    assert Image.open(tall[0]).size == (64, 48)
     with pytest.raises(ValueError):
         slicer.slice_sheet(tmp_path / "s.png", tmp_path / "o", 2, 1, ["a", "../b"])
 

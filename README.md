@@ -38,11 +38,13 @@ For Cursor, Codex and other agents that read skills:
 npx skills add nextcorebdofficial/sitewright
 ```
 
-## See a site made this way
+## See sites made this way
 
-[![The Morning Crust bakery demo on a desktop and a phone](assets/demo-screens.webp)](https://nextcorebdofficial.github.io/sitewright/demo/)
+| [![Bakery pre-order demo](assets/demo-bakery.webp)](https://nextcorebdofficial.github.io/sitewright/demo/) | [![Pottery shop demo](assets/demo-shop.webp)](https://nextcorebdofficial.github.io/sitewright/shop/) | [![Dental booking demo](assets/demo-clinic.webp)](https://nextcorebdofficial.github.io/sitewright/clinic/) |
+|---|---|---|
+| **Morning Crust**, bakery pre-orders. Prices set on the server, pickup slots, baker's order list. [Open](https://nextcorebdofficial.github.io/sitewright/demo/) · [Code](examples/bakery-demo) | **Fern & Kiln**, pottery shop. Stock held at checkout, signed test payments, no card data. [Open](https://nextcorebdofficial.github.io/sitewright/shop/) · [Code](examples/shop-demo) | **Brightwell Dental**, appointments. Real free times, no double booking, cancel by code. [Open](https://nextcorebdofficial.github.io/sitewright/clinic/) · [Code](examples/clinic-demo) |
 
-A pre-order site for a fictional bakery: menu, basket, pickup slots, a FastAPI and SQLite backend that sets every price on the server, an order list for the baker, and tests. [Open it](https://nextcorebdofficial.github.io/sitewright/demo/) or [read the code](examples/bakery-demo). The hosted copy has no server, so it sends nothing.
+All three businesses are made up. Each has a FastAPI and SQLite backend with tests. The hosted copies have no server, so they run in demo mode and send nothing.
 
 ## The launch check
 
@@ -171,10 +173,10 @@ Installed this way, the command is `/sitewright`. Copying replaces skills that h
 
 ## Project status
 
-**Beta.** The scripts and the demo are tested on every push and the plugin installs. The demo was built by following the skill's phases, with images generated in ChatGPT through the browser. The image route through Google AI Studio and Gemini is not yet tested. Please [tell us what breaks](https://github.com/nextcorebdofficial/sitewright/issues).
+**Beta.** The scripts and the three demos are tested on every push and the plugin installs. The demos were built by following the skill's phases, with images generated in ChatGPT through the browser. The image route through Google AI Studio and Gemini is not yet tested. Please [tell us what breaks](https://github.com/nextcorebdofficial/sitewright/issues).
 
 - [x] A finished example site with screenshots
-- [ ] More example sites (shop with payments, clinic booking)
+- [x] More example sites (shop with test payments, clinic booking)
 - [ ] A recorded run of the browser image workflow
 - [ ] More stack playbooks and regional payment guides
 - [ ] Published test results for the skill itself

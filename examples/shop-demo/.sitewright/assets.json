@@ -1,0 +1,11 @@
+{
+  "tool": "ChatGPT image generation, in the owner's browser",
+  "assets": [
+    {
+      "id": "products",
+      "file": "static/img/{mug,bowl,plate,vase,teapot,planter}.webp",
+      "status": "used",
+      "prompt": "Product photo sheet, 3 by 2 grid of handmade stoneware items on a sage green background."
+    }
+  ]
+}
