@@ -217,6 +217,17 @@ Installed this way, the command is `/sitewright`. Copying replaces skills that h
 
 Details are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). `scroll-craft` can call a paid service (kie.ai); Sitewright is told not to without your approval.
 
+## Tools that pair well with it
+
+Not bundled, installed separately, and none of them are needed. Each is a different kind of tool with its own licence.
+
+| Tool | What it does |
+|---|---|
+| [claude-mem](https://github.com/thedotmack/claude-mem) | Keeps context between sessions, useful on long projects |
+| [Headroom](https://github.com/chopratejas/headroom) | Compresses tool output to save tokens |
+| [OmniRoute](https://github.com/diegosouzapw/OmniRoute) | One endpoint in front of many model providers |
+| [task-observer](https://github.com/rebelytics/one-skill-to-rule-them-all) | Suggests improvements to your skills from how you use them |
+
 ## About NextCore BD
 
 [NextCore BD](https://nextcorebd.com) is an AI automation and software agency. We make AI agents, workflow automation, websites, apps and custom software. If you want this done for you, [contact us](https://nextcorebd.com/contact) or write to info@nextcorebd.com.
