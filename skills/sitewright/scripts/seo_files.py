@@ -4,8 +4,15 @@
   seo_files.py ./dist https://example.com
 
 Pages marked noindex and 404 pages are left out. Existing files are kept unless --force.
+
+  --ai-crawlers allow|block-training|block-all   what robots.txt says to AI crawlers (default allow)
+  --indexnow                                     also write an IndexNow key file and print the request
+
+Check the crawler names against each vendor's current documentation before launch. They change.
 """
 import argparse
+import json
+import secrets
 import sys
 from pathlib import Path
 from urllib.parse import quote
@@ -31,7 +38,28 @@ def collect(root, base):
     return pages
 
 
-def build(root, base, force=False):
+# Crawlers that gather training data, and crawlers that fetch pages to answer a user's question.
+TRAINING = ["GPTBot", "ClaudeBot", "Google-Extended", "CCBot", "Applebot-Extended"]
+ANSWERING = ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"]
+
+
+def robots(base, ai_crawlers="allow"):
+    text = "User-agent: *\nAllow: /\n"
+    blocked = {"allow": [], "block-training": TRAINING, "block-all": TRAINING + ANSWERING}[ai_crawlers]
+    for bot in blocked:
+        text += f"\nUser-agent: {bot}\nDisallow: /\n"
+    return text + f"\nSitemap: {base}sitemap.xml\n"
+
+
+def indexnow(root, base, pages):
+    """Write the key file IndexNow needs and return the request body. Nothing is sent."""
+    key = secrets.token_hex(16)
+    (Path(root) / f"{key}.txt").write_text(key, encoding="utf-8", newline="\n")
+    host = base.split("//", 1)[1].split("/", 1)[0]
+    return key, {"host": host, "key": key, "keyLocation": f"{base}{key}.txt", "urlList": [url for url, _, _ in pages]}
+
+
+def build(root, base, force=False, ai_crawlers="allow"):
     pages = collect(root, base)
     if not pages:
         raise ValueError(f"no indexable .html files in {root}")
@@ -42,7 +70,7 @@ def build(root, base, force=False):
     files = {
         "sitemap.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                        f"{sitemap}</urlset>\n",
-        "robots.txt": f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n",
+        "robots.txt": robots(base, ai_crawlers),
         "llms.txt": f"# {home[1] or base}\n\n" + (f"> {home[2]}\n\n" if home[2] else "") + f"## Pages\n\n{listing}",
     }
     written = []
@@ -60,14 +88,23 @@ def main(argv=None):
     parser.add_argument("folder")
     parser.add_argument("base_url")
     parser.add_argument("--force", action="store_true", help="overwrite existing files")
+    parser.add_argument("--ai-crawlers", choices=["allow", "block-training", "block-all"], default="allow")
+    parser.add_argument("--indexnow", action="store_true", help="write an IndexNow key file and print the request")
     args = parser.parse_args(argv)
     if not args.base_url.startswith(("http://", "https://")):
         parser.error("base_url must start with http:// or https://")
     try:
-        written = build(args.folder, args.base_url, args.force)
+        written = build(args.folder, args.base_url, args.force, args.ai_crawlers)
+        if args.indexnow:
+            base = args.base_url.rstrip("/") + "/"
+            key, body = indexnow(args.folder, base, collect(args.folder, base))
+            written.append(f"{key}.txt")
     except (OSError, ValueError) as error:
         sys.exit(str(error))
     print("written: " + (", ".join(written) or "nothing (files exist; use --force)"))
+    if args.indexnow:
+        print("After the site is live, send this once (it tells Bing and other IndexNow engines about the pages):")
+        print("curl -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d '" + json.dumps(body) + "'")
 
 
 if __name__ == "__main__":

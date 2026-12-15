@@ -21,6 +21,7 @@ audit = load("site_audit")
 GOOD = """<!doctype html><html lang="en"><head><title>Shop</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Bread.">
 <meta property="og:title" content="Shop"><meta property="og:image" content="a.png"><link rel="icon" href="a.png">
+<link rel="canonical" href="https://x.test/"><script type="application/ld+json">{"@type":"Organization","name":"Shop"}</script>
 </head><body><h1>Bread</h1><img src="a.png" alt="" width="1" height="1">
 <label>Name <input name="n"></label><label for="p">Phone</label><input id="p">
 <a href="about.html#x">About</a> <a href="mailto:a@b.c">Mail</a> <a href="https://example.com/x">Out</a></body></html>"""
@@ -122,3 +123,33 @@ def test_skill_headers_are_valid_yaml():
             key, _, value = line.partition(": ")
             if key == "description" and value[:1] not in ("'", '"', ">", "|"):
                 assert ": " not in value and " #" not in value, skill.parent.name
+
+
+def test_search_checks(tmp_path):
+    bare = GOOD.replace('<link rel="canonical" href="https://x.test/">', "").replace(
+        '<script type="application/ld+json">{"@type":"Organization","name":"Shop"}</script>', "")
+    extra = bare.replace("</head>", '<script type="application/ld+json">{"@type":"BlogPosting","headline":"x"}</script>'
+        '<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it hidden?"}]}</script></head>')
+    _, found = audit.audit_folder(site(tmp_path, extra), 300)
+    warned = messages(found, "WARN")
+    assert "no canonical link" in warned
+    assert "no author or date" in warned
+    assert "not visible on the page" in warned
+    assert "no Organization, LocalBusiness or WebSite" in warned
+    (tmp_path / "ok").mkdir()
+    graph = GOOD.replace('{"@type":"Organization","name":"Shop"}', '{"@graph":[{"@type":"WebSite","name":"Shop"}]}')
+    _, found = audit.audit_folder(site(tmp_path / "ok", graph), 300)
+    assert found == []
+
+
+def test_ai_crawlers_and_indexnow(tmp_path):
+    import sys
+    sys.path.insert(0, str(SCRIPTS))
+    seo = load("seo_files")
+    site(tmp_path, GOOD)
+    seo.build(tmp_path, "https://x.test", ai_crawlers="block-training")
+    robots = (tmp_path / "robots.txt").read_text()
+    assert "User-agent: GPTBot\nDisallow: /" in robots and "OAI-SearchBot" not in robots
+    key, body = seo.indexnow(tmp_path, "https://x.test/", seo.collect(tmp_path, "https://x.test"))
+    assert (tmp_path / f"{key}.txt").read_text() == key and body["host"] == "x.test"
+    assert "https://x.test/" in body["urlList"]

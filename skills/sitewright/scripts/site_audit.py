@@ -31,6 +31,7 @@ class Page(HTMLParser):
         self.lang = self.title = self.base = ""
         self.meta, self.links, self.images, self.controls, self.headings, self.text = {}, [], [], [], [], []
         self.icon = False
+        self.canonical = ""
         self.json_ld = []
         self._json = False
         self.label_for = set()
@@ -49,6 +50,8 @@ class Page(HTMLParser):
         elif tag == "link":
             rel = a.get("rel", "").lower()
             self.icon |= "icon" in rel
+            if rel == "canonical":
+                self.canonical = a.get("href", "")
             if a.get("href") and rel not in ("preconnect", "dns-prefetch", "canonical", "alternate"):
                 self.links.append(("asset", a["href"]))
         elif tag == "a" and a.get("href"):
@@ -100,6 +103,29 @@ def parse(html):
     return page
 
 
+def schema_nodes(block):
+    """Every JSON-LD object in a block, including the ones inside @graph."""
+    try:
+        data = json.loads(block)
+    except ValueError:
+        return []
+    found, todo = [], [data]
+    while todo:
+        item = todo.pop()
+        if isinstance(item, list):
+            todo.extend(item)
+        elif isinstance(item, dict):
+            found.append(item)
+            todo.append(item.get("@graph", []))
+            todo.extend(v for v in item.values() if isinstance(v, (dict, list)))
+    return found
+
+
+def kinds(node):
+    value = node.get("@type", [])
+    return {value} if isinstance(value, str) else {v for v in value if isinstance(v, str)}
+
+
 def check_page(name, page, found):
     def add(level, message):
         found.append((level, name, message))
@@ -145,10 +171,36 @@ def check_page(name, page, found):
         add("WARN", "no og:title or og:image, so shared links look bare")
     if not page.icon:
         add("WARN", "no favicon")
+    check_search(name, page, text, add)
     for match in sorted({m.group(0).strip().lower() for m in STOCK.finditer(text)}):
         add("WARN", f"stock phrase, say something specific instead: {match!r}")
     if any(EMOJI.search(h) for _, h in page.headings):
         add("WARN", "emoji in a heading")
+
+
+ENTITY = {"Organization", "LocalBusiness", "WebSite", "Person", "Corporation", "Store", "Restaurant", "MedicalBusiness"}
+ARTICLE = {"Article", "BlogPosting", "NewsArticle", "TechArticle"}
+
+
+def check_search(name, page, text, add):
+    """Checks that help search engines and AI answers trust and quote a page."""
+    if not page.canonical:
+        add("WARN", "no canonical link, so search engines may treat duplicate addresses as separate pages")
+    elif not page.canonical.startswith(("http://", "https://")):
+        add("WARN", f"canonical link is not a full address: {page.canonical}")
+    nodes = [n for block in page.json_ld for n in schema_nodes(block)]
+    if (name == "index.html" or name.endswith("/index.html")) and not any(kinds(n) & ENTITY for n in nodes):
+        add("WARN", "home page has no Organization, LocalBusiness or WebSite structured data, so search and AI tools get no clear picture of who runs the site")
+    lowered = " ".join(text.split()).lower()
+    for node in nodes:
+        types = kinds(node)
+        if types & ARTICLE and not (node.get("author") and (node.get("datePublished") or node.get("dateModified"))):
+            add("WARN", "article structured data has no author or date, which weakens trust signals")
+        if "FAQPage" in types:
+            for question in node.get("mainEntity", []) if isinstance(node.get("mainEntity"), list) else [node.get("mainEntity", {})]:
+                asked = " ".join(str(question.get("name", "")).split()).lower() if isinstance(question, dict) else ""
+                if asked and asked not in lowered:
+                    add("WARN", f"FAQ markup lists a question that is not visible on the page: {asked[:60]!r}")
 
 
 def audit_folder(root, max_image_kb):

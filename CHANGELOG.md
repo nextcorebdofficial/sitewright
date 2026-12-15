@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.8.0
+
+- Search guide gains a trust section (E-E-A-T): named authors, dates, About page, real proof, policies
+- Answer-engine advice is more concrete: a 40 to 60 word direct answer under each question heading, and a note that FAQ markup must match visible text
+- AI crawler choice in robots.txt: `seo_files.py --ai-crawlers allow|block-training|block-all`
+- IndexNow: `seo_files.py --indexnow` writes the key file and prints the request; nothing is sent
+- `site_audit.py` now warns about a missing or relative canonical link, a home page with no Organization, LocalBusiness or WebSite data, articles with no author or date, and FAQ markup for questions not on the page
+- The demo pages on GitHub Pages carry a canonical link and site data
+- 11 tests (2 new); a fresh cafe-site build passed the new audit with 0 failures and 0 warnings
+
 ## v0.7.0
 
 - The skill now starts on small website requests too. A trigger test with a ready-made stack went from 0 of 4 runs to 4 of 4
