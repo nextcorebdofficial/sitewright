@@ -20,6 +20,8 @@
 
 Build the home page or key screen as real HTML with the tokens, render it at phone and desktop widths, screenshot both and show them. A working preview is more honest than a generated mockup image, because it can actually be built. A generated mockup may be used as mood input.
 
+After the preview is approved and before launch, run the critique and quality floor in `references/design-review.md`.
+
 Avoid the generic AI look: purple gradients, glows, gradient headline text, emoji as icons, identical rounded cards in threes, filler badges. If the `unslop` skill is installed, run it on the preview before showing it.
 
 ## Supplied references

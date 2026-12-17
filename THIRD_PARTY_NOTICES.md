@@ -43,3 +43,13 @@ By Siqi Chen, https://github.com/blader/humanizer. MIT License, full text in [sk
 ## replica-architect, replica-backend, replica-brand, replica-build, replica-deploy, replica-design, replica-diff, replica-entrepreneur, replica-launch, replica-recon, replica-test
 
 The Replica pack by Jake Schincariol, https://github.com/Jakeschincariol/replica-skill. MIT License, full text in each folder, for example [skills/replica-recon/LICENSE](skills/replica-recon/LICENSE).
+
+## Ideas only
+
+These projects are not bundled. Reading them inspired parts of Sitewright's own references, which are written fresh; no text or code was copied.
+
+- [Impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0): design modes and the critique, polish and harden passes in `references/design-review.md`.
+- [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT): putting accessibility and interaction first in the quality floor.
+- [gstack](https://github.com/garrytan/gstack) (MIT): the risky-command stop in `references/security.md` and the live-site check in `references/launch.md`.
+- [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT): reproduce-first bug fixing in `references/debugging.md`.
+- [Ponytail](https://github.com/DietrichGebert/ponytail) (MIT): the "build less" rule in `references/architecture.md`.

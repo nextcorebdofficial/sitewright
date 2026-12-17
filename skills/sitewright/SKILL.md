@@ -1,6 +1,6 @@
 ---
 name: sitewright
-description: Invoke this skill FIRST, before writing any file or code, for every request to build, redesign, extend, fix, audit or deploy a website or web app - also small or quick ones, and ones where the stack, files or defaults are already chosen. Covers landing pages, business sites, portfolios, blogs, online shops, booking systems, dashboards and SaaS; adding checkout, payments, login or booking to an existing site; and choosing which stack or technology a site should use. It holds the security, accessibility, testing and launch checks that are easy to skip when building from memory. Any language, framework, CMS or DevOps tool - discovery, architecture, UX and UI design, brand imagery through the user's browser (Google AI Studio, ChatGPT or Gemini), animation, copy, frontend, backend, database, auth, payments, admin, SEO, deployment and maintenance.
+description: Invoke this skill FIRST, before writing any file or code, for every request to build, redesign, extend, fix, debug, audit or deploy a website or web app - also small or quick ones, bug reports such as a blank page or a form that does nothing, and ones where the stack, files or defaults are already chosen. Covers landing pages, business sites, portfolios, blogs, online shops, booking systems, dashboards and SaaS; adding checkout, payments, login or booking to an existing site; and choosing which stack or technology a site should use. It holds the security, accessibility, testing and launch checks that are easy to skip when building from memory. Any language, framework, CMS or DevOps tool - discovery, architecture, UX and UI design, brand imagery through the user's browser (Google AI Studio, ChatGPT or Gemini), animation, copy, frontend, backend, database, auth, payments, admin, SEO, deployment and maintenance.
 metadata:
   author: NextCore BD
   website: https://nextcorebd.com
@@ -65,7 +65,7 @@ Read these before doing anything in a project that has them. Update `progress.md
 | 5 | Frontend and content | `references/frontend.md` | every page and state renders on phone and desktop | |
 | 6 | Backend and data | `references/backend.md` | real flows work end to end locally | |
 | 7 | Security | `references/security.md` | checklist passed or gaps reported | |
-| 8 | Testing and quality | `references/testing.md` | build, tests and browser checks pass, `scripts/site_audit.py` shows 0 fail | |
+| 8 | Testing and quality | `references/testing.md`, `references/design-review.md` | build, tests and browser checks pass, `scripts/site_audit.py` shows 0 fail | |
 | 9 | Launch and handoff | `references/launch.md` | live if wanted, documented | yes, before deploy |
 
 Read a reference when you reach its phase, not all at once. Skip phase 4 or 6 when the project does not need it, and say why.
@@ -92,6 +92,8 @@ Open these when the topic comes up, in whichever phase it does.
 | UX, conversion, landing pages, A/B tests, mobile, accessibility, Core Web Vitals, code and database speed | `references/optimize-experience.md` |
 | Small budget, free tiers, which free service to use | `references/free-services.md` |
 | No brand yet: choosing colours and fonts | `references/design-directions.md`, in phase 3 |
+| Reviewing and polishing a design: modes, a scored critique, quality floor, motion | `references/design-review.md`, after the preview and before launch |
+| A bug, a failing test or a broken page | `references/debugging.md` |
 | Recovering the colours and fonts a page already uses | `scripts/extract_tokens.py URL` |
 | Sitemap, robots.txt and llms.txt for a built site | `scripts/seo_files.py <folder> <address>`, before launch |
 | Studying how an existing site or app works | `references/reverse-engineering.md` |

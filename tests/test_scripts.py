@@ -153,3 +153,16 @@ def test_ai_crawlers_and_indexnow(tmp_path):
     key, body = seo.indexnow(tmp_path, "https://x.test/", seo.collect(tmp_path, "https://x.test"))
     assert (tmp_path / f"{key}.txt").read_text() == key and body["host"] == "x.test"
     assert "https://x.test/" in body["urlList"]
+
+
+def test_accessibility_floor_checks(tmp_path):
+    zoom_blocked = GOOD.replace("initial-scale=1", "initial-scale=1, maximum-scale=1")
+    root = site(tmp_path, zoom_blocked)
+    (root / "style.css").write_text("a:focus{outline:none} .x{transition:all .3s}", encoding="utf-8")
+    _, found = audit.audit_folder(root, 300)
+    warned = messages(found, "WARN")
+    assert "blocks pinch zoom" in warned and "focus outline" in warned and "prefers-reduced-motion" in warned
+    (root / "style.css").write_text("a:focus-visible{outline:2px solid} .x{transition:all .3s}"
+                                    "@media (prefers-reduced-motion:reduce){.x{transition:none}}", encoding="utf-8")
+    _, found = audit.audit_folder(site(tmp_path, GOOD), 300)
+    assert found == []

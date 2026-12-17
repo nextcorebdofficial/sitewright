@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.0
+
+- New `design-review.md`: pick a mode (persuade, operate, read, experience), score a design on ten lines out of 40, a quality floor, and polish, distill, harden and adapt passes
+- New `debugging.md`: reproduce first, shrink, test several causes, fix the cause, keep a regression test
+- Security: stop and ask before irreversible commands (deleting data, force push, live migrations)
+- Launch: checks on the live address and a one-week watch after going live
+- Architecture: a "build less" rule; existing projects: mapping very large codebases
+- `site_audit.py` now warns about viewports that block zoom, removed focus outlines and animation with no reduced-motion rule
+- The skill now starts on bug reports too ("blank page after submit"). New test `bug-triggers`: 3 of 3 runs with the skill, 0 of 3 without
+- 12 tests (1 new)
+
 ## v0.8.0
 
 - Search guide gains a trust section (E-E-A-T): named authors, dates, About page, real proof, policies

@@ -136,6 +136,8 @@ def check_page(name, page, found):
         add("FAIL", "<html> has no lang attribute")
     if "viewport" not in page.meta:
         add("FAIL", "no viewport meta tag, so phones will show a desktop layout")
+    elif re.search(r"user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b", page.meta["viewport"], re.I):
+        add("WARN", "the viewport blocks pinch zoom, which people with low vision need")
     for img in page.images:
         src = img.get("src", "?")[:80]
         if "alt" not in img:
@@ -203,6 +205,21 @@ def check_search(name, page, text, add):
                     add("WARN", f"FAQ markup lists a question that is not visible on the page: {asked[:60]!r}")
 
 
+def check_css(root, found):
+    """Style rules that quietly exclude keyboard and motion-sensitive visitors."""
+    sheets = [f for f in root.rglob("*.css") if "node_modules" not in f.parts]
+    animated = reduced = False
+    for sheet in sheets:
+        css = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8", errors="replace"), flags=re.S)
+        name = sheet.relative_to(root).as_posix()
+        if re.search(r"outline\s*:\s*(none|0)\b", css) and "focus-visible" not in css:
+            found.append(("WARN", name, "removes the focus outline and has no :focus-visible style, so keyboard users cannot see where they are"))
+        animated |= bool(re.search(r"@keyframes|animation\s*:|transition\s*:", css))
+        reduced |= "prefers-reduced-motion" in css
+    if animated and not reduced:
+        found.append(("WARN", "css", "animations or transitions with no prefers-reduced-motion rule"))
+
+
 def audit_folder(root, max_image_kb):
     root = Path(root).resolve()
     found = []
@@ -223,6 +240,7 @@ def audit_folder(root, max_image_kb):
                 file = file / "index.html"
             if not file.exists():
                 found.append(("FAIL", name, f"broken link: {href}"))
+    check_css(root, found)
     for file in root.rglob("*"):
         if file.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"} and "node_modules" not in file.parts:
             kb = file.stat().st_size // 1024

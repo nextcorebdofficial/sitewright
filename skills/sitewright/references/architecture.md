@@ -16,6 +16,7 @@ Write this into `decisions.md` before coding: enough for a new developer to unde
 
 ## Principles
 
+- Build less. Use what the platform already does (HTML forms, CSS layout, the framework's own features) before adding a library, and delete code that nothing needs. Every dependency is a future update, a risk and a download.
 - One deployable app until something concrete forces a split.
 - The server is the only authority on price, stock, permissions and payment status. Anything from the browser is a request, not a fact.
 - Money as integers in the smallest unit plus a currency code. Times in UTC.

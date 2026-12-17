@@ -24,3 +24,7 @@ Error tracking, uptime check, backups, dependency updates, and who is told when 
 ## Handoff
 
 `README.md`: what the site is, run, test and deploy commands, environment variable names, folder map, asset map, known limitations. A short owner's guide in the user's language: how to change text, add a product, read orders, and what it costs each month.
+
+## After it goes live
+
+Run the same checks on the live address, not only on the local build: `scripts/site_audit.py https://example.com`, then walk the main flow once as a visitor (a real test order or booking, then cancel or refund it). Look at the console and network log, confirm HTTPS and redirects, and send one test email from each form. Keep the previous version ready so a rollback takes minutes. For the first week, check uptime and error reports daily and tell the owner what to watch.

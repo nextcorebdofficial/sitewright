@@ -8,6 +8,10 @@ The site already works for someone. Change what was asked and keep the rest work
 4. Work on a branch. Commit only when asked.
 5. Back up or migrate reversibly before any data change. Never run destructive commands against a production database.
 
+## Very large or unfamiliar codebases
+
+When the project is too big to read in one go, build a map first: entry points, routes, data models, where money and permissions are decided. Tools that turn a repository into a queryable graph (for example Graphify or Understand-Anything) can help if the user already has them; do not install them without asking. Write the map into `.sitewright/notes.md` so the next session starts from it.
+
 ## By request type
 
 - **Bug**: reproduce it, find the cause, fix the cause, add a test that would have caught it.

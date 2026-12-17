@@ -18,3 +18,7 @@ Test each item that applies; reading the code is not enough for access rules.
 - [ ] Database backups exist and the restore path is known.
 
 Report every unchecked item with its risk. Test only the user's own project; never probe third-party systems.
+
+## Risky commands
+
+Stop and ask the owner first, naming the command and the target, before running anything that cannot be undone: deleting folders or databases, dropping or truncating tables, `git push --force`, `git reset --hard`, overwriting a production file, running a migration on live data, or sending email to real customers. Take a backup first when data is involved. A request like "clean up" does not cover these. Work on a copy or a branch while testing.

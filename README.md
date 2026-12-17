@@ -227,6 +227,7 @@ Not bundled, installed separately, and none of them are needed. Each is a differ
 | [Headroom](https://github.com/chopratejas/headroom) | Compresses tool output to save tokens |
 | [OmniRoute](https://github.com/diegosouzapw/OmniRoute) | One endpoint in front of many model providers |
 | [task-observer](https://github.com/rebelytics/one-skill-to-rule-them-all) | Suggests improvements to your skills from how you use them |
+| [Graphify](https://github.com/Graphify-Labs/graphify), [Understand-Anything](https://github.com/KnowifyLab/Understand-Anything) | Turn a large inherited codebase into a map before changing it |
 
 ## About NextCore BD
 
