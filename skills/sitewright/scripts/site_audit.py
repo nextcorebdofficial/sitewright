@@ -370,7 +370,10 @@ def audit_folder(root, max_image_kb):
     for file in files:
         name, kb, suffix = file.relative_to(root).as_posix(), file.stat().st_size // 1024, file.suffix.lower()
         if PRIVATE_FILES.search(name):
-            found.append(("FAIL", name, "private file inside the folder that will be published"))
+            if name == ".git/config":  # normal in a deploy branch, a leak when the folder is uploaded by hand
+                found.append(("WARN", name, "the folder holds its Git history: leave .git out when uploading it by hand"))
+            else:
+                found.append(("FAIL", name, "private file inside the folder that will be published"))
         if suffix in IMAGES and kb > max_image_kb:
             found.append(("WARN", name, f"image is {kb} KB (limit {max_image_kb})"))
         if suffix in (".js", ".mjs") and kb > MAX_SCRIPT_KB:

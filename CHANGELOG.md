@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.10.1
+
+- SSLCommerz guide completed from the provider's own code: endpoints, what to compare before marking an order paid, and two unsafe habits in the sample to avoid
+- `site_audit.py`: a Git folder at the top of a deploy branch is now a warning, not a failure
+- New test `resume-command` for the `/sitewright:resume` command
+- New cover that shows the three demo sites
+
 ## v0.10.0
 
 - New `browser_check.py`: opens the pages in Chrome or Edge at three widths, saves screenshots and finds sideways scroll, broken or stretched images, faint text, small tap targets, invisible keyboard focus, console errors, layout shift and pages that are empty without JavaScript

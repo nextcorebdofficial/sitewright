@@ -40,7 +40,15 @@ Field names differ between v1.2 and v2, and the merchant's account decides which
 
 ## Bangladesh: SSLCommerz
 
-One integration for cards, wallets and bank payments. Create a session on the server and redirect. On the server notification (IPN), call the Order Validation API with the `val_id` and compare amount, currency and transaction id with the order before marking it paid. Its documentation site could not be reached when this was written (2026-12-19), so read the current field names and status values there before coding.
+One integration for cards, wallets and bank payments. Checked on 2026-12-19 against SSLCommerz's own Laravel library (github.com/sslcommerz/SSLCommerz-Laravel); its documentation site did not open that day, so confirm field names there as well.
+
+1. Test on `https://sandbox.sslcommerz.com`, live on `https://securepay.sslcommerz.com`. Store id and store password differ between them, and the store password is not the merchant panel password.
+2. Create the session on the server: POST to `/gwprocess/v4/api.php` with the order's `tran_id`, amount, currency and the success, fail, cancel and IPN addresses. Redirect to the `GatewayPageURL` it returns.
+3. SSLCommerz posts to the IPN address. Exempt that route (and the return pages, which also arrive by POST) from CSRF checks, and nothing else.
+4. Ask `/validator/api/validationserverAPI.php` with `val_id`, `store_id` and `store_passwd`. The password travels in the address, so call it from the server only and keep it out of logs.
+5. Paid means `status` is `VALID` or `VALIDATED`, `tran_id` is the order's, and the money matches: `amount` for BDT, `currency_amount` with `currency_type` for other currencies. Then mark the order paid, once.
+
+Two things in the sample code to change: it accepts a difference of almost 1 taka, so compare exactly in paisa; and its localhost switch turns off certificate checks, which must never reach the live site.
 
 ## Cash on delivery
 

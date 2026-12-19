@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.webp" alt="Sitewright, the website builder skill for Claude Code by NextCore BD" width="100%">
+<img src="assets/banner.webp" alt="Sitewright by NextCore BD: three demo websites it built, and the checks they passed" width="100%">
 
 # Sitewright: website builder skill for Claude Code
 
@@ -192,8 +192,8 @@ Installed this way, the command is `/sitewright`. Copying replaces skills that h
 - [x] A finished example site with screenshots
 - [x] More example sites (shop with test payments, clinic booking)
 - [ ] A recorded run of the browser image workflow
-- [x] Payment guides for Stripe, bKash and cash on delivery
-- [ ] More stack playbooks, and an SSLCommerz guide checked against its docs
+- [x] Payment guides for Stripe, bKash, SSLCommerz and cash on delivery
+- [ ] More stack playbooks
 - [ ] Published test results for the skill itself
 
 ## FAQ
