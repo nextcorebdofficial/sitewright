@@ -1,0 +1,6 @@
+[
+  {"id": "checkup", "name": "Check-up", "minutes": 30, "price": "$45", "description": "Teeth and gums examined, with advice on what to do next."},
+  {"id": "cleaning", "name": "Cleaning", "minutes": 60, "price": "$80", "description": "Scale and polish with a hygienist."},
+  {"id": "whitening", "name": "Whitening consultation", "minutes": 30, "price": "$30", "description": "Find out whether whitening suits your teeth."},
+  {"id": "child", "name": "Children's visit", "minutes": 30, "price": "$35", "description": "A short, gentle first look for under twelves."}
+]

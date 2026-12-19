@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morning Crust Bakery: order ahead, collect warm (demo)</title>
+  <meta name="description" content="Pre-order sourdough, croissants and tarts and collect them warm. A demo site for a fictional bakery.">
+  <meta property="og:title" content="Morning Crust Bakery (Sitewright demo)">
+  <meta property="og:description" content="Order tonight, collect it warm. A demo site for a fictional bakery.">
+  <meta property="og:image" content="https://nextcorebdofficial.github.io/sitewright/demo/img/hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="static-demo" content="1">
+  <link rel="canonical" href="https://nextcorebdofficial.github.io/sitewright/demo/">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Morning Crust Bakery", "url": "https://nextcorebdofficial.github.io/sitewright/demo/", "publisher": {"@type": "Organization", "name": "NextCore BD", "url": "https://nextcorebd.com"}}</script>
+</head>
+<body>
+  <a class="skip" href="#menu">Skip to the menu</a>
+  <p class="notice">Demo site for a fictional bakery. No real orders are taken.</p>
+  <header class="top">
+    <a class="brand" href="./">Morning Crust</a>
+    <nav aria-label="Main"><a href="#menu">Menu</a><a href="#order">Order</a><a href="#visit">Visit</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <img src="img/hero.webp" alt="Sourdough loaves, croissants and cinnamon buns on an oak table in morning light" width="1536" height="1024" fetchpriority="high">
+      <div class="hero-text">
+        <h1>Order tonight. Collect it warm.</h1>
+        <p>Bread and pastry baked from 4 am, set aside with your name on it.</p>
+        <a class="button" href="#menu">See the menu</a>
+      </div>
+    </section>
+
+    <section id="menu" aria-labelledby="menu-title">
+      <h2 id="menu-title">Today's menu</h2>
+      <p id="menu-status" role="status">Loading the menu…</p>
+      <ul id="products" class="grid"></ul>
+    </section>
+
+    <section id="order" aria-labelledby="order-title">
+      <h2 id="order-title">Your order</h2>
+      <div class="order">
+        <div class="basket">
+          <ul id="basket"></ul>
+          <p id="empty">Your basket is empty. Add something from the menu.</p>
+          <p class="total">Total <strong id="total">$0.00</strong></p>
+          <p class="hint">Pay at the counter when you collect.</p>
+        </div>
+        <form id="order-form" novalidate>
+          <label>Name <input name="name" autocomplete="name" required minlength="2" maxlength="60"></label>
+          <label>Phone <input name="phone" type="tel" autocomplete="tel" required minlength="6" maxlength="24"></label>
+          <label>Pickup date <input name="pickup_date" type="date" required></label>
+          <label>Pickup time
+            <select name="slot" required>
+              <option>08:00-10:00</option><option>10:00-12:00</option><option>12:00-14:00</option><option>14:00-16:00</option>
+            </select>
+          </label>
+          <label class="wide">Note (optional) <textarea name="note" rows="2" maxlength="300"></textarea></label>
+          <label class="trap" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="button wide" type="submit">Place order</button>
+          <p id="form-message" class="wide" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="visit" aria-labelledby="visit-title">
+      <h2 id="visit-title">Visit</h2>
+      <dl class="hours">
+        <div><dt>Tuesday to Sunday</dt><dd>7:00 to 16:00</dd></div>
+        <div><dt>Monday</dt><dd>Closed</dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer>Demo built with <a href="https://github.com/nextcorebdofficial/sitewright">Sitewright</a> by <a href="https://nextcorebd.com">NextCore BD</a>.</footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

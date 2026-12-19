@@ -1,0 +1,8 @@
+# Sitewright
+
+> Free website builder skill for Claude Code and other agents that read SKILL.md, made by NextCore BD (https://nextcorebd.com). It plans, designs, builds, tests and helps launch websites in any language, stack or CMS. Beta.
+
+- Repository: https://github.com/nextcorebdofficial/sitewright
+- Install in Claude Code: /plugin install sitewright --marketplace nextcorebdofficial/sitewright
+- Demo sites: https://nextcorebdofficial.github.io/sitewright/demo/ (bakery), https://nextcorebdofficial.github.io/sitewright/shop/ (shop), https://nextcorebdofficial.github.io/sitewright/clinic/ (clinic booking)
+- Licence: MIT with the Commons Clause (free to use, not for sale)

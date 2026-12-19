@@ -1,0 +1,65 @@
+:root{--paper:#f7f8f1;--card:#fff;--ink:#1d2a17;--muted:#57654d;--crust:#3f6b21;--crust-dark:#2f5218;--line:#dde3d2;--radius:10px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.55 var(--sans)}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;font-weight:700}
+h1{font-size:clamp(2.1rem,4vw,3rem);margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:0 0 1.25rem}
+h3{font-size:1.2rem;margin:0}
+a{color:var(--crust-dark)}
+:focus-visible{outline:3px solid var(--crust);outline-offset:2px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:1rem;top:1rem;background:var(--card);padding:.5rem 1rem;z-index:2}
+.notice{margin:0;background:var(--ink);color:var(--paper);text-align:center;font-size:.875rem;padding:.4rem 1rem}
+.top,main,footer{max-width:68rem;margin:0 auto;padding-inline:1.25rem}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;padding-block:1rem}
+.brand{font:700 1.4rem var(--serif);text-decoration:none;color:var(--ink)}
+nav{display:flex;gap:1.25rem}
+nav a{color:var(--ink);text-decoration:none;padding:.4rem 0}
+section{padding-block:2.5rem;scroll-margin-top:1rem}
+.button{display:inline-block;background:var(--crust);color:#fff;border:0;border-radius:var(--radius);padding:.75rem 1.25rem;font:600 1rem var(--sans);text-decoration:none;cursor:pointer}
+.button:hover{background:var(--crust-dark)}
+.button:disabled{opacity:.6;cursor:wait}
+.grid{list-style:none;margin:0;padding:0;display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))}
+.grid li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.grid:empty{min-height:100vh} /* keeps the page still while the list loads */
+.grid img{aspect-ratio:4/3;object-fit:cover;width:100%;height:auto;background:var(--line)}
+.grid div{padding:1rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+.grid p{margin:0;color:var(--muted);flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.row .button{padding:.5rem 1rem}
+.order{display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));align-items:start}
+.step{width:2.25rem;height:2.25rem;border:1px solid var(--line);background:var(--paper);border-radius:6px;font-size:1.1rem;cursor:pointer;color:var(--ink)}
+.total{display:flex;justify-content:space-between;font-size:1.25rem;margin-bottom:.25rem}
+.hint{color:var(--muted);font-size:.9rem;margin:0}
+form{display:grid;gap:1rem;grid-template-columns:1fr 1fr}
+label{display:flex;flex-direction:column;gap:.3rem;font-weight:600;font-size:.95rem;min-width:0}
+input,select,textarea{font:inherit;font-size:1rem;width:100%;padding:.6rem .7rem;border:1px solid #b9c4aa;border-radius:8px;background:var(--card);color:var(--ink)}
+.wide{grid-column:1/-1}
+.trap{position:absolute;left:-999px}
+#form-message{margin:0;font-weight:600;color:#9d1c1c}
+#form-message.ok{color:#2f5d23}
+.hours div{display:flex;justify-content:space-between;max-width:24rem;border-bottom:1px solid var(--line);padding:.5rem 0}
+.hours dd{margin:0}
+footer{padding-block:2rem;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{text-align:left;padding:.6rem;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+@media (max-width:34rem){
+  form{grid-template-columns:1fr}
+  nav{gap:1rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.intro{max-width:36rem;padding-block:1.5rem 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem}
+.box ul{list-style:none;margin:0;padding:0}
+.box li{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.box li span:first-child{flex:1}
+.line{display:flex;justify-content:space-between;margin:.75rem 0 0}
+#pay{margin-top:1.5rem;max-width:32rem}
+#pay .button{margin:0 .75rem .5rem 0}
+.button.quiet{background:var(--muted)}
+small{color:var(--muted)}
+[hidden]{display:none!important}
