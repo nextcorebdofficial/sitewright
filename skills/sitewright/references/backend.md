@@ -22,6 +22,8 @@ Use an established provider or library; do not write password hashing or session
 
 ## Payments
 
+Call order, bKash, SSLCommerz, Stripe and cash on delivery: `payments.md`.
+
 1. The server computes the amount from its own prices.
 2. Create the session with the provider; never touch raw card data.
 3. Mark an order paid only after verifying with the provider (signed webhook or validation API), never from the success redirect.

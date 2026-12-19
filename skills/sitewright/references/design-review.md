@@ -1,6 +1,6 @@
 # Design review and polish
 
-Use this after the design preview is approved and again before launch. The aim is a site that looks chosen, not generated, and that holds up for real visitors. Look at rendered pages at 360, 768 and 1280px; reading the CSS is not a review.
+Use this after the design preview is approved and again before launch. The aim is a site that looks chosen, not generated, and that holds up for real visitors. Look at rendered pages at 360, 768 and 1280px; reading the CSS is not a review. `scripts/browser_check.py <folder or address>` takes the screenshots and measures contrast, overflow, tap targets and focus; the score below needs your eyes.
 
 ## Pick the mode first
 
@@ -42,7 +42,7 @@ Report the total out of 40 and the three weakest lines. Do not hide a low score:
 - Forms have visible labels, the right input types and autocomplete values; errors sit next to the field.
 - No placeholder text, no emoji standing in for icons, no dead links.
 
-`scripts/site_audit.py` checks the machine-readable part of this list.
+`scripts/browser_check.py` and `scripts/site_audit.py` check the machine-readable part of this list.
 
 ## Passes (run only the ones that apply)
 

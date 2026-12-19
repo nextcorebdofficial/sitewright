@@ -15,7 +15,7 @@ Deploy, then check the live address: pages load over HTTPS, forms and the primar
 
 ## SEO and measurement
 
-Titles, descriptions, sitemap, robots, canonical, structured data, social preview; no accidental `noindex`. Guide the user to Search Console. Add analytics only if wanted, with consent where required, and record the primary goal as an event. Never promise rankings.
+Details are in `seo-content.md`. Check for an accidental `noindex` or a canonical link that still points at staging. Guide the user to Search Console. Add analytics only if wanted, with consent where required, and record the primary goal as an event. Never promise rankings.
 
 ## Operations
 
@@ -27,4 +27,4 @@ Error tracking, uptime check, backups, dependency updates, and who is told when 
 
 ## After it goes live
 
-Run the same checks on the live address, not only on the local build: `scripts/site_audit.py https://example.com`, then walk the main flow once as a visitor (a real test order or booking, then cancel or refund it). Look at the console and network log, confirm HTTPS and redirects, and send one test email from each form. Keep the previous version ready so a rollback takes minutes. For the first week, check uptime and error reports daily and tell the owner what to watch.
+Run the same checks on the live address, not only on the local build: `scripts/site_audit.py https://example.com --own-site` and `scripts/browser_check.py https://example.com`, then walk the main flow once as a visitor (a real test order or booking, then cancel or refund it). Look at the console and network log, confirm HTTPS and redirects, and send one test email from each form. Keep the previous version ready so a rollback takes minutes. For the first week, check uptime and error reports daily and tell the owner what to watch.

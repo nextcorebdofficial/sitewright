@@ -29,7 +29,8 @@ Act as the whole web team for one project: product owner, UX designer, UI design
 | "Which technology should I use?" | Phases 1-2, then stop with a recommendation |
 | "Optimize my site" (search, AI answers, conversion, speed) | `references/optimize-search.md` and `references/optimize-experience.md`; measure first, then fix in order of impact |
 | Rebuild or learn from an existing app or site | `references/reverse-engineering.md`; the `replica-*` companions if installed |
-| Audit or review | `references/security.md`, `references/testing.md`, `references/launch.md`; report, change nothing unasked |
+| Something is broken | `references/debugging.md`: make it fail on demand, then fix the cause |
+| Audit or review | Run `scripts/site_audit.py` and `scripts/browser_check.py`, then `references/security.md`, `references/design-review.md`, `references/launch.md`; report by severity, change nothing unasked |
 
 Scale the process to the job. A one-page portfolio needs a short brief and one approval; a shop with payments needs every gate.
 
@@ -65,7 +66,7 @@ Read these before doing anything in a project that has them. Update `progress.md
 | 5 | Frontend and content | `references/frontend.md` | every page and state renders on phone and desktop | |
 | 6 | Backend and data | `references/backend.md` | real flows work end to end locally | |
 | 7 | Security | `references/security.md` | checklist passed or gaps reported | |
-| 8 | Testing and quality | `references/testing.md`, `references/design-review.md` | build, tests and browser checks pass, `scripts/site_audit.py` shows 0 fail | |
+| 8 | Testing and quality | `references/testing.md`, `references/design-review.md` | build, tests and browser checks pass, `scripts/site_audit.py` and `scripts/browser_check.py` show 0 fail | |
 | 9 | Launch and handoff | `references/launch.md` | live if wanted, documented | yes, before deploy |
 
 Read a reference when you reach its phase, not all at once. Skip phase 4 or 6 when the project does not need it, and say why.
@@ -86,14 +87,18 @@ Open these when the topic comes up, in whichever phase it does.
 | WordPress, Shopify, WooCommerce or any other CMS, and moving between platforms | `references/cms.md` |
 | What this kind of site usually needs (shop, booking, SaaS, marketplace, news, courses, listings, clinic, NGO, portal) | `references/playbooks.md`, in discovery and before finishing |
 | Git, CI/CD, environments, domain, DNS, email deliverability, scaling, monitoring, backups, incidents | `references/devops.md` |
+| Payments: choosing a provider, order of calls, Stripe, bKash, SSLCommerz, cash on delivery | `references/payments.md` |
+| Overselling, double booking, repeated webhooks, rate limits, security headers, row access | `references/recipes.md`, in phases 6 and 7 |
+| More than one language, a non-Latin or right-to-left script, local phones, dates and money | `references/localization.md` |
 | Chat, maps, search, SMS, pixels, AI features, automation, PWA | `references/integrations.md` |
-| Search ranking, content, structured data, multilingual | `references/seo-content.md` |
+| Search ranking, content, structured data, multilingual | `references/seo-content.md`, `references/localization.md` |
 | SEO, technical SEO, AEO, GEO, AI summaries, LLMO, voice, image and video, entity, link building | `references/optimize-search.md` |
 | UX, conversion, landing pages, A/B tests, mobile, accessibility, Core Web Vitals, code and database speed | `references/optimize-experience.md` |
 | Small budget, free tiers, which free service to use | `references/free-services.md` |
 | No brand yet: choosing colours and fonts | `references/design-directions.md`, in phase 3 |
 | Reviewing and polishing a design: modes, a scored critique, quality floor, motion | `references/design-review.md`, after the preview and before launch |
 | A bug, a failing test or a broken page | `references/debugging.md` |
+| Measuring pages in a real browser, with screenshots | `scripts/browser_check.py <folder or address>` |
 | Recovering the colours and fonts a page already uses | `scripts/extract_tokens.py URL` |
 | Sitemap, robots.txt and llms.txt for a built site | `scripts/seo_files.py <folder> <address>`, before launch |
 | Studying how an existing site or app works | `references/reverse-engineering.md` |
@@ -131,13 +136,14 @@ If the same fix fails three times, stop. Say what was tried and what was seen, a
 
 End a build with: what was built; how to run it; the address if deployed; what was verified and how; what is not done or not verified; content the user still owes; monthly running cost; and the one or two improvements worth making next.
 
-Before writing the report, run the launch check on the built folder or the running address, fix every FAIL, and paste the summary line into the report:
+Before writing the report, run both checks on the built folder or the running address, fix every FAIL, and paste both summary lines into the report:
 
 ```
 python <skill>/scripts/site_audit.py <build folder or URL>
+python <skill>/scripts/browser_check.py <build folder or URL>
 ```
 
-Then run `references/completeness.md` and include what is missing. The script covers only what a machine can see; it does not replace looking at the pages.
+The second needs `pip install playwright`; if it cannot run, say so and check the pages by hand. Open its screenshots before saying the site looks right. Then run `references/completeness.md` and include what is missing.
 
 ## Honest limits
 

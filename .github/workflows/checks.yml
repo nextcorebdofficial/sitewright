@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pillow -r examples/bakery-demo/requirements.txt
+      - run: pip install pillow playwright -r examples/bakery-demo/requirements.txt
       - run: python -m pytest -q tests
       - run: python -m pytest -q test_app.py
         working-directory: examples/bakery-demo
@@ -23,3 +23,4 @@ jobs:
         working-directory: examples/clinic-demo
       - run: python site/build.py
       - run: python skills/sitewright/scripts/site_audit.py _pages --strict
+      - run: python skills/sitewright/scripts/browser_check.py _pages --pages 4 --strict

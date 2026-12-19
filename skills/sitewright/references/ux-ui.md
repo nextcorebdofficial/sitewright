@@ -14,7 +14,7 @@
 - **Tokens** before components: colour roles, type scale (two families at most), spacing scale, radius, shadow, motion duration. One source, used everywhere.
 - **Components**: button, field, card, navigation, dialog, toast, table, each with hover, focus, disabled and error states.
 - **One memorable element per page** (a product render, a photograph, a chart); keep everything around it quiet.
-- Text contrast at least 4.5:1 (3:1 for large text). Touch targets about 44px. Bangla and other non-Latin scripts need a font that supports them and more line height.
+- Text contrast at least 4.5:1 (3:1 for large text). Touch targets about 44px. Bangla and other non-Latin scripts: see `localization.md`.
 
 ## Design preview (the approval gate)
 

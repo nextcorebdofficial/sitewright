@@ -8,12 +8,14 @@ FAIL lines are things that break the site or the launch; WARN lines are worth a 
 Exit code: 1 if anything FAILs (or WARNs with --strict), 2 if the target cannot be read.
 """
 import argparse
+import base64
 import json
 import re
 import sys
 import urllib.error
 import urllib.request
 from html.parser import HTMLParser
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import unquote, urldefrag, urljoin, urlsplit
 
@@ -22,6 +24,21 @@ PLACEHOLDERS = re.compile(r"lorem ipsum|\[NEEDED\b|\bTODO:|\bFIXME\b|your text h
 STOCK = re.compile(r"elevate your|unlock the (?:power|potential)|in today'?s fast[- ]paced|seamless(?:ly)? "
                    r"|revolutioni[sz]e|game[- ]chang|cutting[- ]edge|take your .{0,30}to the next level|look no further", re.I)
 EMOJI = re.compile("[\U0001F300-\U0001FAFF✨⭐⚡]")
+IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
+MAX_SCRIPT_KB = 300
+HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6")
+# Credentials that must never reach a visitor's browser. Only the kind is reported, never the value.
+SECRETS = {
+    "Stripe live secret key": r"\b[sr]k_live_[0-9A-Za-z]{16,}",
+    "AWS access key": r"\bAKIA[0-9A-Z]{16}\b",
+    "private key": r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----",
+    "GitHub token": r"\bgh[pousr]_[0-9A-Za-z]{30,}|\bgithub_pat_[0-9A-Za-z_]{40,}",
+    "Slack token": r"\bxox[abprs]-[0-9A-Za-z-]{20,}",
+    "AI provider key": r"\bsk-(?:proj|ant)-[0-9A-Za-z_-]{20,}",
+    "SendGrid key": r"\bSG\.[\w-]{16,}\.[\w-]{16,}",
+}
+JWT = re.compile(r"\beyJ[\w-]{8,}\.(eyJ[\w-]{8,})\.[\w-]{8,}")
+PRIVATE_FILES = re.compile(r"(^|/)(\.env(\.(?!example)[\w.-]+)?|\.git/config|id_rsa|[^/]+\.(sql|sqlite3?|db|pem|key|bak))$", re.I)
 SKIP_SCHEMES = ("mailto:", "tel:", "data:", "javascript:", "blob:")
 
 
@@ -32,6 +49,10 @@ class Page(HTMLParser):
         self.meta, self.links, self.images, self.controls, self.headings, self.text = {}, [], [], [], [], []
         self.icon = False
         self.canonical = ""
+        self.ids, self.double_ids = set(), set()
+        self.unnamed, self.styles, self.sheets, self.scripts = [], [], [], []
+        self._open = []  # open links and buttons: [tag, what, has a name]
+        self._svg = 0
         self.json_ld = []
         self._json = False
         self.label_for = set()
@@ -39,6 +60,21 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
+        if a.get("id"):
+            (self.double_ids if a["id"] in self.ids else self.ids).add(a["id"])
+        if tag == "a" and a.get("name"):
+            self.ids.add(a["name"])
+        if tag == "svg":
+            self._svg += 1
+        name = (a.get("aria-label") or a.get("aria-labelledby") or a.get("title") or "").strip()
+        if tag in ("a", "button") and (tag == "button" or a.get("href")):
+            skip = name or a.get("aria-hidden") == "true" or "hidden" in a
+            self._open.append([tag, a.get("href") or a.get("class") or a.get("id") or tag, bool(skip)])
+        elif name or (tag == "img" and a.get("alt", "").strip()):
+            for item in self._open:
+                item[2] = True
+        if tag == "iframe" and not name and "hidden" not in a:
+            self.unnamed.append(("iframe", a.get("src", "iframe")))
         if tag == "html":
             self.lang = a.get("lang", "")
         elif tag == "base":
@@ -54,6 +90,8 @@ class Page(HTMLParser):
                 self.canonical = a.get("href", "")
             if a.get("href") and rel not in ("preconnect", "dns-prefetch", "canonical", "alternate"):
                 self.links.append(("asset", a["href"]))
+            if "stylesheet" in rel and a.get("href"):
+                self.sheets.append(a["href"])
         elif tag == "a" and a.get("href"):
             self.links.append(("page", a["href"]))
         elif tag == "img":
@@ -62,6 +100,14 @@ class Page(HTMLParser):
                 self.links.append(("asset", a["src"]))
         elif tag in ("script", "source", "video", "audio", "iframe") and a.get("src"):
             self.links.append(("asset", a["src"]))
+        if tag in ("img", "source") and a.get("srcset") and not a["srcset"].startswith("data:"):
+            for part in re.split(r",\s+", a["srcset"].strip()):
+                if part.split():
+                    self.links.append(("asset", part.split()[0]))
+        if tag == "video" and a.get("poster"):
+            self.links.append(("asset", a["poster"]))
+        if tag == "script" and a.get("src"):
+            self.scripts.append(a["src"])
         if tag == "script" and a.get("type", "").lower() == "application/ld+json":
             self._json = True
             self.json_ld.append("")
@@ -70,12 +116,20 @@ class Page(HTMLParser):
         if tag in ("input", "select", "textarea") and a.get("type") not in ("hidden", "submit", "button", "reset", "image"):
             named = a.get("aria-label") or a.get("aria-labelledby") or a.get("title") or "label" in self._stack
             self.controls.append((a.get("name") or a.get("id") or tag, a.get("id", ""), bool(named)))
-        if tag in ("title", "h1", "h2", "h3", "label", "script", "style"):
+        if tag in HEADINGS + ("title", "label", "script", "style"):
             self._stack.append(tag)
-            if tag in ("h1", "h2", "h3"):
+            if tag == "style":
+                self.styles.append("")
+            if tag in HEADINGS:
                 self.headings.append([tag, ""])
 
     def handle_endtag(self, tag):
+        if tag == "svg":
+            self._svg = max(0, self._svg - 1)
+        if tag in ("a", "button") and self._open:
+            item = self._open.pop()
+            if not item[2]:
+                self.unnamed.append((item[0], item[1]))
         if tag == "script":
             self._json = False
         if tag in self._stack:
@@ -86,12 +140,18 @@ class Page(HTMLParser):
         current = self._stack[-1] if self._stack else ""
         if self._json:
             self.json_ld[-1] += data
+        if current == "style":
+            self.styles[-1] += data
         if current in ("script", "style"):
             return
+        if data.strip():
+            for item in self._open:
+                item[2] = True
         if current == "title":
-            self.title += data
+            if not self._svg:  # an icon's <title> is not the page title
+                self.title += data
             return
-        if current in ("h1", "h2", "h3"):
+        if current in HEADINGS:
             self.headings[-1][1] += data
         self.text.append(data)
 
@@ -126,7 +186,26 @@ def kinds(node):
     return {value} if isinstance(value, str) else {v for v in value if isinstance(v, str)}
 
 
-def check_page(name, page, found):
+def check_secrets(name, text, found):
+    for kind, pattern in SECRETS.items():
+        if re.search(pattern, text):
+            found.append(("FAIL", name, f"{kind} is readable by every visitor: remove it, then replace the key"))
+    for match in JWT.finditer(text):
+        part = match.group(1)
+        try:
+            role = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))).get("role")
+        except (ValueError, AttributeError):
+            continue
+        if role == "service_role":
+            found.append(("FAIL", name, "Supabase service_role key is readable by every visitor: remove it, then replace the key"))
+
+
+def is_local(address):
+    host = urlsplit(address).hostname or ""
+    return host in ("localhost", "127.0.0.1", "::1") or host.endswith((".localhost", ".test"))
+
+
+def check_page(name, page, found, home=False):
     def add(level, message):
         found.append((level, name, message))
 
@@ -148,6 +227,16 @@ def check_page(name, page, found):
         if not named and ident not in page.label_for:
             add("FAIL", f"form field has no label: {label}")
 
+    for kind, what in page.unnamed:
+        add("WARN" if kind == "iframe" else "FAIL", f"{kind} has no text or label, so screen readers announce nothing useful: {what[:80]}")
+    for ident in sorted(page.double_ids):
+        add("WARN", f"id used more than once: {ident}")
+    levels = [int(tag[1]) for tag, _ in page.headings]
+    for before, after in zip(levels, levels[1:]):
+        if after > before + 1:
+            add("WARN", f"heading order jumps from h{before} to h{after}")
+            break
+
     for block in page.json_ld:
         try:
             json.loads(block)
@@ -158,6 +247,8 @@ def check_page(name, page, found):
         add("FAIL", f"placeholder text left on the page: {match}")
 
     if "noindex" in page.meta.get("robots", "").lower():
+        if home:
+            add("WARN", "home page is marked noindex, so it will not appear in search")
         return  # private pages do not need search or sharing checks
     title, description = page.title.strip(), page.meta.get("description", "")
     if len(title) > 65:
@@ -171,9 +262,11 @@ def check_page(name, page, found):
         add("WARN", f"expected one h1, found {h1}")
     if "og:title" not in page.meta or "og:image" not in page.meta:
         add("WARN", "no og:title or og:image, so shared links look bare")
+    elif not page.meta["og:image"].startswith(("http://", "https://")):
+        add("WARN", "og:image is not a full address, so most apps show no picture when the link is shared")
     if not page.icon:
         add("WARN", "no favicon")
-    check_search(name, page, text, add)
+    check_search(page, text, add, home)
     for match in sorted({m.group(0).strip().lower() for m in STOCK.finditer(text)}):
         add("WARN", f"stock phrase, say something specific instead: {match!r}")
     if any(EMOJI.search(h) for _, h in page.headings):
@@ -184,14 +277,16 @@ ENTITY = {"Organization", "LocalBusiness", "WebSite", "Person", "Corporation", "
 ARTICLE = {"Article", "BlogPosting", "NewsArticle", "TechArticle"}
 
 
-def check_search(name, page, text, add):
+def check_search(page, text, add, home):
     """Checks that help search engines and AI answers trust and quote a page."""
     if not page.canonical:
         add("WARN", "no canonical link, so search engines may treat duplicate addresses as separate pages")
     elif not page.canonical.startswith(("http://", "https://")):
         add("WARN", f"canonical link is not a full address: {page.canonical}")
+    elif is_local(page.canonical):
+        add("FAIL", f"canonical link points at a development address: {page.canonical}")
     nodes = [n for block in page.json_ld for n in schema_nodes(block)]
-    if (name == "index.html" or name.endswith("/index.html")) and not any(kinds(n) & ENTITY for n in nodes):
+    if home and not any(kinds(n) & ENTITY for n in nodes):
         add("WARN", "home page has no Organization, LocalBusiness or WebSite structured data, so search and AI tools get no clear picture of who runs the site")
     lowered = " ".join(text.split()).lower()
     for node in nodes:
@@ -205,13 +300,11 @@ def check_search(name, page, text, add):
                     add("WARN", f"FAQ markup lists a question that is not visible on the page: {asked[:60]!r}")
 
 
-def check_css(root, found):
-    """Style rules that quietly exclude keyboard and motion-sensitive visitors."""
-    sheets = [f for f in root.rglob("*.css") if "node_modules" not in f.parts]
+def check_css(sheets, found):
+    """Style rules that quietly exclude keyboard and motion-sensitive visitors. sheets: (name, css) pairs."""
     animated = reduced = False
-    for sheet in sheets:
-        css = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8", errors="replace"), flags=re.S)
-        name = sheet.relative_to(root).as_posix()
+    for name, css in sheets:
+        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
         if re.search(r"outline\s*:\s*(none|0)\b", css) and "focus-visible" not in css:
             found.append(("WARN", name, "removes the focus outline and has no :focus-visible style, so keyboard users cannot see where they are"))
         animated |= bool(re.search(r"@keyframes|animation\s*:|transition\s*:", css))
@@ -220,36 +313,81 @@ def check_css(root, found):
         found.append(("WARN", "css", "animations or transitions with no prefers-reduced-motion rule"))
 
 
+def css_files(css):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    return [m.strip("'\" ") for m in re.findall(r"url\(\s*(\"[^\"]*\"|'[^']*'|[^)\"']*)\s*\)", css)]
+
+
+def check_repeats(pages, found):
+    """pages: (name, page). The same title or description on two pages makes search engines guess which one to show."""
+    for what, read in (("title", lambda p: p.title), ("meta description", lambda p: p.meta.get("description", ""))):
+        seen = {}
+        for name, page in pages:
+            text = " ".join(read(page).split())
+            if text and "noindex" not in page.meta.get("robots", "").lower() and not name.endswith("404.html"):
+                seen.setdefault(text, []).append(name)
+        for names in seen.values():
+            if len(names) > 1:
+                found.append(("WARN", names[0], f"same {what} as {len(names) - 1} other page(s): {', '.join(names[1:4])}"))
+
+
+def check_anchors(name, page, found):
+    for kind, href in page.links:
+        anchor = unquote(href[1:]) if kind == "page" and href.startswith("#") else ""
+        if anchor and anchor not in page.ids and anchor != "top" and not re.search(r"[/=!:]", anchor):
+            found.append(("WARN", name, f"link jumps to a part of the page that does not exist: {href}"))
+
+
 def audit_folder(root, max_image_kb):
     root = Path(root).resolve()
-    found = []
-    pages = sorted(p for p in root.rglob("*.html") if "node_modules" not in p.parts)
+    found, parsed, sheets = [], [], []
+    files = sorted(p for p in root.rglob("*") if p.is_file() and "node_modules" not in p.parts)
+    pages = [p for p in files if p.suffix.lower() in (".html", ".htm")]
     if not pages:
         raise ValueError(f"no .html files in {root}")
+
+    def check_file(name, folder, href):
+        target = unquote(urldefrag(href)[0].split("?")[0])
+        if not target or href.lower().startswith(SKIP_SCHEMES) or urlsplit(href).scheme or href.startswith("//"):
+            return
+        file = ((root if target.startswith("/") else folder) / target.lstrip("/")).resolve()
+        if file.is_dir():
+            file = file / "index.html"
+        # Most static hosts serve about.html at /about.
+        if not file.exists() and not (file.suffix == "" and file.with_suffix(".html").exists()):
+            found.append(("FAIL", name, f"broken link: {href}"))
+
     for path in pages:
         name = path.relative_to(root).as_posix()
         page = parse(path.read_text(encoding="utf-8", errors="replace"))
-        check_page(name, page, found)
+        parsed.append((name, page))
+        check_page(name, page, found, home=name == "index.html")
+        check_anchors(name, page, found)
+        sheets += [(name, css) for css in page.styles]
         for _, href in page.links:
-            target = unquote(urldefrag(href)[0].split("?")[0])
-            if not target or href.lower().startswith(SKIP_SCHEMES) or urlsplit(href).scheme or href.startswith("//"):
-                continue
-            base = root if target.startswith("/") else path.parent
-            file = (base / target.lstrip("/")).resolve()
-            if file.is_dir():
-                file = file / "index.html"
-            if not file.exists():
-                found.append(("FAIL", name, f"broken link: {href}"))
-    check_css(root, found)
-    for file in root.rglob("*"):
-        if file.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"} and "node_modules" not in file.parts:
-            kb = file.stat().st_size // 1024
-            if kb > max_image_kb:
-                found.append(("WARN", file.relative_to(root).as_posix(), f"image is {kb} KB (limit {max_image_kb})"))
+            check_file(name, path.parent, href)
+    check_repeats(parsed, found)
+    for file in files:
+        name, kb, suffix = file.relative_to(root).as_posix(), file.stat().st_size // 1024, file.suffix.lower()
+        if PRIVATE_FILES.search(name):
+            found.append(("FAIL", name, "private file inside the folder that will be published"))
+        if suffix in IMAGES and kb > max_image_kb:
+            found.append(("WARN", name, f"image is {kb} KB (limit {max_image_kb})"))
+        if suffix in (".js", ".mjs") and kb > MAX_SCRIPT_KB:
+            found.append(("WARN", name, f"script is {kb} KB (limit {MAX_SCRIPT_KB}); split it or load it only where needed"))
+        if suffix in (".html", ".htm", ".js", ".mjs", ".json", ".map", ".css", ".txt", ".xml") and kb < 20_000:
+            text = file.read_text(encoding="utf-8", errors="replace")
+            check_secrets(name, text, found)
+            if suffix == ".css":
+                sheets.append((name, text))
+                for href in css_files(text):
+                    check_file(name, file.parent, href)
+    check_css(sheets, found)
     return len(pages), found
 
 
 def fetch(url, method="GET"):
+    """Status 0 means there was no usable answer; the reason is in the third value."""
     request = urllib.request.Request(url, method=method, headers={"User-Agent": "site-audit/1.0"})
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
@@ -257,56 +395,117 @@ def fetch(url, method="GET"):
             return response.status, {k.lower(): v for k, v in response.headers.items()}, body, response.url
     except urllib.error.HTTPError as error:
         return error.code, {}, b"", url
+    except (OSError, ValueError, HTTPException) as error:
+        return 0, {}, str(error).encode(), url
 
 
-def audit_url(start, max_pages, max_image_kb):
-    found, queue, seen, assets, count = [], [start], {start}, {}, 0
-    while queue and count < max_pages:
+def page_address(url):
+    """One spelling per page: no #part, and https://site.example is the same page as https://site.example/."""
+    parts = urlsplit(urldefrag(url)[0])
+    return parts._replace(path=parts.path or "/").geturl()
+
+
+def check_own_site(start, found):
+    """Extra requests that only make sense on a site you run: leaked files, missing pages, HTTP."""
+    root = urljoin(start, "/")
+    for path, sign in ((".env", rb"(?m)^\s*[A-Z][A-Z0-9_]+\s*="), (".git/HEAD", rb"^ref: refs/")):
+        status, headers, body, _ = fetch(urljoin(root, path))
+        if status == 200 and "text/html" not in headers.get("content-type", "") and re.search(sign, body):
+            found.append(("FAIL", "/" + path, "private file is public: block it now and replace every key in it"))
+    status, _, _, _ = fetch(urljoin(root, "page-that-does-not-exist-4o4"))
+    if status == 200:
+        found.append(("WARN", "/", "a missing page answers 200 instead of 404, so search engines index empty pages"))
+    if urlsplit(start).path == "/":  # in a subfolder these files belong to whoever runs the domain
+        for path in ("robots.txt", "sitemap.xml"):
+            if fetch(urljoin(root, path), "HEAD")[0] == 404:
+                found.append(("WARN", "/" + path, "file is missing"))
+    if start.startswith("https:"):
+        status, _, _, final = fetch("http" + start[5:], "HEAD")
+        if status and not final.startswith("https:"):
+            found.append(("FAIL", "/", "the http:// address does not redirect to https://"))
+
+
+def audit_url(start, max_pages, max_image_kb, own_site=False):
+    start = page_address(start)
+    found, queue, seen, assets, parsed, sheets = [], [start], {start}, {}, [], []
+    while queue and len(parsed) < max_pages:
         url = queue.pop(0)
         status, headers, body, final = fetch(url)
-        if status >= 400:
-            if count == 0:
-                raise ValueError(f"{url} answered {status}")
-            found.append(("FAIL", url, f"broken page, answered {status}"))
+        path = urlsplit(final).path or "/"
+        final = page_address(final)
+        if final != url and final in seen:
+            continue  # redirected to a page that is already on the list
+        seen.add(final)
+        if not 200 <= status < 400:
+            reason = f"answered {status}" if status else f"gave no answer ({body.decode(errors='replace')[:80]})"
+            if not parsed:
+                raise ValueError(f"{url} {reason}")
+            found.append(("FAIL", path, f"broken page, {reason}"))
             continue
+        if urlsplit(final).netloc != urlsplit(start).netloc and parsed:
+            continue  # redirected to somebody else's site
         if "text/html" not in headers.get("content-type", ""):
+            if not parsed:
+                raise ValueError(f"{url} is not an HTML page")
             continue
-        if count == 0:
+        home = not parsed
+        if home:
             start = final
             wanted = {"content-security-policy": "Content-Security-Policy", "x-content-type-options": "X-Content-Type-Options"}
             if final.startswith("https:"):
                 wanted["strict-transport-security"] = "Strict-Transport-Security"
-            else:
-                found.append(("WARN", final, "not served over HTTPS"))
+            elif not is_local(final):
+                found.append(("WARN", path, "not served over HTTPS"))
             for header, label in wanted.items():
                 if header not in headers:
-                    found.append(("WARN", final, f"missing response header {label}"))
-        count += 1
-        page = parse(body.decode("utf-8", errors="replace"))
-        check_page(urlsplit(final).path or "/", page, found)
+                    found.append(("WARN", path, f"missing response header {label}"))
+        html = body.decode("utf-8", errors="replace")
+        page = parse(html)
+        parsed.append((path, page))
+        check_page(path, page, found, home)
+        check_anchors(path, page, found)
+        check_secrets(path, html, found)
+        sheets += [(path, css) for css in page.styles]
+        if page.canonical.startswith("http") and not is_local(final) and urlsplit(page.canonical).netloc != urlsplit(final).netloc:
+            found.append(("WARN", path, f"canonical link points at another site: {page.canonical}"))
         base = urljoin(final, page.base)
         for kind, href in page.links:
             if href.lower().startswith(SKIP_SCHEMES):
                 continue
-            target = urldefrag(urljoin(base, href))[0]
+            target = page_address(urljoin(base, href))
+            if final.startswith("https:") and target.startswith("http:") and (
+                    kind == "asset" or urlsplit(target).netloc == urlsplit(start).netloc):
+                found.append(("FAIL", path, f"insecure address on a secure page: {href}"))
             if urlsplit(target).netloc != urlsplit(start).netloc:
                 continue
-            if final.startswith("https:") and target.startswith("http:"):
-                found.append(("FAIL", final, f"insecure address on a secure page: {href}"))
             if kind == "asset":
-                assets.setdefault(target, final)
+                assets.setdefault(target, path)
             elif target not in seen:
                 seen.add(target)
                 queue.append(target)
     for asset, where in list(assets.items())[:200]:
-        status, headers, _, _ = fetch(asset, "HEAD")
-        if status >= 400 and status != 405:
-            found.append(("FAIL", urlsplit(where).path or "/", f"missing file ({status}): {asset}"))
+        readable = urlsplit(asset).path.lower().endswith((".css", ".js", ".mjs"))
+        status, headers, body, _ = fetch(asset, "GET" if readable else "HEAD")
+        name = urlsplit(asset).path
+        if status in (405, 501):  # the server does not do HEAD
+            status, headers, body, _ = fetch(asset)
+        if not 200 <= status < 400:
+            found.append(("FAIL", where, f"missing file ({status or 'no answer'}): {asset}"))
+            continue
+        if readable:
+            text = body.decode("utf-8", errors="replace")
+            check_secrets(name, text, found)
+            if name.lower().endswith(".css"):
+                sheets.append((name, text))
         elif headers.get("content-type", "").startswith("image/"):
             kb = int(headers.get("content-length") or 0) // 1024
             if kb > max_image_kb:
-                found.append(("WARN", urlsplit(asset).path, f"image is {kb} KB (limit {max_image_kb})"))
-    return count, found
+                found.append(("WARN", name, f"image is {kb} KB (limit {max_image_kb})"))
+    check_css(sheets, found)
+    check_repeats(parsed, found)
+    if own_site:
+        check_own_site(start, found)
+    return len(parsed), found
 
 
 def main(argv=None):
@@ -314,12 +513,14 @@ def main(argv=None):
     parser.add_argument("target", help="folder with built HTML, or http(s) URL")
     parser.add_argument("--max-pages", type=int, default=20)
     parser.add_argument("--max-image-kb", type=int, default=300)
+    parser.add_argument("--own-site", action="store_true",
+                        help="URL only, and only for a site you run: also ask for /.env, /.git, a missing page, robots.txt and http://")
     parser.add_argument("--strict", action="store_true", help="warnings also fail the run")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.target.startswith(("http://", "https://")):
-            pages, found = audit_url(args.target, args.max_pages, args.max_image_kb)
+            pages, found = audit_url(args.target, args.max_pages, args.max_image_kb, args.own_site)
         else:
             pages, found = audit_folder(args.target, args.max_image_kb)
     except (OSError, ValueError) as error:

@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.10.0
+
+- New `browser_check.py`: opens the pages in Chrome or Edge at three widths, saves screenshots and finds sideways scroll, broken or stretched images, faint text, small tap targets, invisible keyboard focus, console errors, layout shift and pages that are empty without JavaScript
+- `site_audit.py` finds more: secret keys in public files, private files in the publish folder, links and buttons without a name, duplicate ids, links to missing page sections, repeated titles, heavy scripts. `--own-site` also asks a site you run for leaked files and a correct 404
+- `site_audit.py` fixes: one unreachable file no longer stops the audit, home page checks now run on live addresses, and the home page is counted once
+- Five commands: `/sitewright:audit`, `review-design`, `seo`, `launch`, `resume`
+- New guides: `recipes.md` (stock, double booking, webhooks, rate limits, security headers, row access), `payments.md` (Stripe, bKash, SSLCommerz, cash on delivery) and `localization.md` (several languages, Bangla and right-to-left scripts, phones, money)
+- CMS guide: how to run a WordPress theme with WordPress Playground, and the gaps found while testing one that way
+- Demos: form text no longer makes iPhones zoom, the product list no longer pushes the page down while it loads, and the hosted copies make no failing requests
+- 21 tests (9 new). The SQL and Python in `recipes.md` run in the tests
+
 ## v0.9.0
 
 - New `design-review.md`: pick a mode (persuade, operate, read, experience), score a design on ten lines out of 40, a quality floor, and polish, distill, harden and adapt passes

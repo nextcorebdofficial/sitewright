@@ -22,6 +22,10 @@ Inventory local assets (`python <skill>/scripts/check_images.py public/assets`) 
 
 Animate `transform` and `opacity`. Use it to explain or give feedback. Scroll-driven sections must reverse on scroll back, not trap scrolling, and degrade to a static layout on small or slow devices. Prefer CSS scroll-driven animation or one small library over a 3D engine when layered images are enough.
 
+## Content that arrives late
+
+Put the main text and products in the HTML the server sends; many AI crawlers run no scripts. When a list must load in the browser, reserve its space before the data comes (a minimum height or a skeleton of the same size), or everything below it jumps.
+
 ## Performance
 
 Targets on a mid-range phone: LCP under 2.5s, CLS under 0.1, INP under 200ms. Responsive `srcset`, WebP or AVIF, explicit dimensions or aspect ratio, lazy-load below the fold but not the hero, self-host fonts with subsets, and question every dependency.
@@ -30,7 +34,7 @@ Targets on a mid-range phone: LCP under 2.5s, CLS under 0.1, INP under 200ms. Re
 
 - **Variant selector**: one source of truth; image, name, price, stock and selection change together with no layout jump.
 - **Cart**: survives reload, quantity limits, empty state; the server recalculates totals.
-- **Forms**: validate on client and server, prevent double submit, show success, keep input on failure.
+- **Forms**: field text at least 16px (iPhones zoom in on smaller), the right `type`, `inputmode` and `autocomplete`, validate on client and server, prevent double submit, show success, keep input on failure.
 - **Languages**: keep strings in files, set `lang`, format dates and currency by locale.
 
 ## Copy

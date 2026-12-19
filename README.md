@@ -38,6 +38,16 @@ For Cursor, Codex and other agents that read skills:
 npx skills add nextcorebdofficial/sitewright
 ```
 
+The plugin also adds five commands you start yourself:
+
+| Command | What you get |
+|---|---|
+| `/sitewright:audit [address or folder]` | What is wrong with a site, worst first. Changes nothing |
+| `/sitewright:review-design [address or folder]` | A score out of 40 from real screenshots, with the weakest points |
+| `/sitewright:seo [address or folder]` | What keeps a site out of search results and AI answers, and the fixes |
+| `/sitewright:launch` | Go or no-go before publishing |
+| `/sitewright:resume` | Pick up a project where the last session stopped |
+
 ## See sites made this way
 
 | [![Bakery pre-order demo](assets/demo-bakery.webp)](https://nextcorebdofficial.github.io/sitewright/demo/) | [![Pottery shop demo](assets/demo-shop.webp)](https://nextcorebdofficial.github.io/sitewright/shop/) | [![Dental booking demo](assets/demo-clinic.webp)](https://nextcorebdofficial.github.io/sitewright/clinic/) |
@@ -46,15 +56,18 @@ npx skills add nextcorebdofficial/sitewright
 
 All three businesses are made up. Each has a FastAPI and SQLite backend with tests. The hosted copies have no server, so they run in demo mode and send nothing.
 
-## The launch check
+## The launch checks
 
-Before calling a site finished, Sitewright runs a script on it. It works on any stack, needs only Python and also runs on its own:
+Before calling a site finished, Sitewright runs two scripts on it. They work on any stack and also run on their own:
 
 ```bash
 python skills/sitewright/scripts/site_audit.py https://your-site.example
+python skills/sitewright/scripts/browser_check.py https://your-site.example
 ```
 
-It fails on broken links and files, invalid structured data, missing page titles, images without alt text, form fields without labels and placeholder text left behind. It warns about missing search and sharing tags, heavy images, missing security headers and stock phrases.
+**`site_audit.py`** reads the files and needs only Python. It fails on broken links and files, secret keys left in public code, private files about to be published, buttons and fields without a name, images without alt text, invalid structured data and leftover placeholder text. It warns about missing search and sharing tags, repeated titles, heavy files, missing security headers and stock phrases.
+
+**`browser_check.py`** opens the pages in your installed Chrome or Edge at phone, tablet and desktop width and saves screenshots. It finds sideways scroll, stretched or broken images, faint text, tiny tap targets, keyboard focus you cannot see, console errors, content that jumps while loading, and pages that are empty without JavaScript. When we first ran it on our own demos it found a layout jump and form text that made iPhones zoom; both are fixed.
 
 ## Tools you can run on their own
 
@@ -62,7 +75,8 @@ All are in `skills/sitewright/scripts/`.
 
 | Script | What it does | Needs |
 |---|---|---|
-| `site_audit.py <folder or URL>` | The launch check above | Python |
+| `site_audit.py <folder or URL>` | The file check above | Python |
+| `browser_check.py <folder or URL>` | The browser check above | Python, Playwright, Chrome or Edge |
 | `seo_files.py <folder> <address>` | Writes `sitemap.xml`, `robots.txt` and `llms.txt` | Python |
 | `extract_tokens.py <URL>` | Lists the colours, fonts and corner radii a page uses | Python |
 | `slice_sheet.py`, `process_images.py`, `check_images.py` | Cut product sheets, remove backgrounds, make WebP, check files | Python, Pillow |
@@ -167,18 +181,19 @@ Installed this way, the command is `/sitewright`. Copying replaces skills that h
 ## Requirements
 
 - Claude Code
-- Python 3 with Pillow (`pip install pillow`) for the image scripts
+- Python 3 with Pillow (`pip install pillow`) for the image scripts and Playwright (`pip install playwright`) for the browser check
 - Node.js for most web stacks
 - For automatic images: the Chrome extension for Claude Code (`claude --chrome`) and a Google AI Studio, ChatGPT or Gemini account that can make images. Without them you get the prompts and add the images yourself.
 
 ## Project status
 
-**Beta.** The scripts and the three demos are tested on every push and the plugin installs. The demos were built by following the skill's phases, with images generated in ChatGPT through the browser. The image route through Google AI Studio and Gemini is not yet tested. Please [tell us what breaks](https://github.com/nextcorebdofficial/sitewright/issues).
+**Beta.** The scripts and the three demos are tested on every push and the plugin installs. The demos were built by following the skill's phases, with images generated in ChatGPT through the browser. Google AI Studio and Gemini each made a test image the same way, but no whole site yet. Please [tell us what breaks](https://github.com/nextcorebdofficial/sitewright/issues).
 
 - [x] A finished example site with screenshots
 - [x] More example sites (shop with test payments, clinic booking)
 - [ ] A recorded run of the browser image workflow
-- [ ] More stack playbooks and regional payment guides
+- [x] Payment guides for Stripe, bKash and cash on delivery
+- [ ] More stack playbooks, and an SSLCommerz guide checked against its docs
 - [ ] Published test results for the skill itself
 
 ## FAQ
@@ -197,7 +212,7 @@ Installed this way, the command is `/sitewright`. Copying replaces skills that h
 
 ## What it runs and sends
 
-- Sitewright's scripts run on your computer and have no telemetry. `site_audit.py` and `extract_tokens.py` request only the address you give and the files that page links to.
+- Sitewright's scripts run on your computer and have no telemetry. `site_audit.py`, `browser_check.py` and `extract_tokens.py` open only the address you give, pages on the same site and the files those pages load. `site_audit.py --own-site` also asks for a few files that should not be public; use it on your own site only.
 - For images it works in your own browser, so your prompts go to the image tool you choose, under your account. It asks before the first one.
 - It does not sign in, pay, accept terms or deploy without your yes.
 - `npx skills add` is a third-party installer with its own telemetry. Set `DISABLE_TELEMETRY=1` to turn that off.

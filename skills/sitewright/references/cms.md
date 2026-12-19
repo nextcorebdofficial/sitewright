@@ -34,6 +34,23 @@ The same method covers every platform: find out what it is, learn its official e
 | Static generators (Astro, Hugo, Jekyll, Eleventy) | Templates and content files |
 | Custom or unknown | Read the code; follow `any-stack.md` |
 
+## WordPress: try it before it touches a real site
+
+No install is needed, only Node. Write a `blueprint.json` that activates the theme, then:
+
+```
+npx @wp-playground/cli@latest server --port=9400 --mount-dir <full path to theme> /wordpress/wp-content/themes/<slug> --blueprint=blueprint.json
+```
+
+`{"steps":[{"step":"activateTheme","themeFolderName":"<slug>"}]}` is enough to start. Use `--mount-dir`, not `--mount`, on Windows: a drive letter breaks the other form. Then run `site_audit.py` and `browser_check.py` on the address, open a missing page, and stop the server.
+
+A new block theme has gaps that are easy to miss:
+- `style.css` is not loaded by itself: enqueue it, or put the styles in `theme.json`.
+- Core prints no meta description, share tags or Organization data. Use one SEO plugin or a few lines on `wp_head`, never both.
+- Without a site icon there is no favicon; without a font in `theme.json` the browser's default serif shows.
+- `front-page.html` overrides the page the owner edits. If they should edit the home page, keep the words in the page content or patterns, not in the template.
+- Escape every output (`esc_html`, `esc_attr`, `esc_url`), check nonce and capability on every form and admin action, and use `$wpdb->prepare`.
+
 ## Migration between platforms
 Inventory URLs, content, media, users, orders and SEO data; run a trial import; map redirects; compare counts; keep the old site available until the owner accepts the new one. Passwords usually cannot be moved: plan a reset.
 

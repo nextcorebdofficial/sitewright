@@ -4,6 +4,7 @@ const $ = (s) => document.querySelector(s);
 const money = (cents) => "$" + (cents / 100).toFixed(2);
 const basket = new Map();
 let products = [];
+const hosted = document.querySelector('meta[name="static-demo"]'); // set when there is no server
 let demo = false;
 let pending = null;
 
@@ -15,7 +16,7 @@ function el(tag, props = {}, ...children) {
 
 async function load() {
   try {
-    let res = await fetch("api/products").catch(() => null);
+    let res = hosted ? null : await fetch("api/products").catch(() => null);
     if (!res || !res.ok) {
       demo = true;
       res = await fetch("products.json");

@@ -3,6 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const form = $("#booking");
 let services = [];
+const hosted = document.querySelector('meta[name="static-demo"]'); // set when there is no server
 let demo = false;
 let chosen = "";
 
@@ -26,7 +27,7 @@ form.day.max = iso(inDays(30));
 
 async function load() {
   try {
-    services = await api("api/services").catch(async () => { demo = true; return api("services.json"); });
+    services = await (hosted ? Promise.reject() : api("api/services")).catch(async () => { demo = true; return api("services.json"); });
     $("#service-list").replaceChildren(...services.map((s) => el("li", {}, el("div", {},
       el("h3", { textContent: s.name }), el("p", { textContent: s.description }),
       el("strong", { textContent: `${s.price} · ${s.minutes} min` })))));

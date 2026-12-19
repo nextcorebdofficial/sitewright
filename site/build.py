@@ -19,7 +19,7 @@ for folder, address in (("bakery-demo", "demo"), ("shop-demo", "shop"), ("clinic
     name = html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1)).split(":")[0].strip()
     data = {"@context": "https://schema.org", "@type": "WebSite", "name": name, "url": f"{BASE}{address}/",
             "publisher": {"@type": "Organization", "name": "NextCore BD", "url": "https://nextcorebd.com"}}
-    tags = f'  <link rel="canonical" href="{BASE}{address}/">\n  <script type="application/ld+json">{json.dumps(data)}</script>\n'
+    tags = '  <meta name="static-demo" content="1">\n' + f'  <link rel="canonical" href="{BASE}{address}/">\n  <script type="application/ld+json">{json.dumps(data)}</script>\n'
     page.write_text(text.replace("</head>", tags + "</head>", 1), encoding="utf-8", newline="\n")
 (out / ".nojekyll").touch()
 print(out)
