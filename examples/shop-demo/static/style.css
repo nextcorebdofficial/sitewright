@@ -63,3 +63,4 @@ th,td{text-align:left;padding:.6rem;border-bottom:1px solid var(--line);vertical
 .button.quiet{background:var(--muted)}
 small{color:var(--muted)}
 [hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}

@@ -17,7 +17,7 @@
   <p class="notice">Demo shop for a fictional studio. Test payments only: no money moves and nothing is shipped.</p>
   <header class="top">
     <a class="brand" href="./">Fern &amp; Kiln</a>
-    <nav aria-label="Main"><a href="#shop">Shop</a><a href="#basket-title">Basket</a></nav>
+    <nav aria-label="Main"><a href="#shop">Shop</a><a href="#basket-title">Basket<span id="count"></span></a></nav>
   </header>
   <main>
     <section class="intro">
@@ -56,6 +56,7 @@
         <button class="button quiet" type="button" data-outcome="declined">Decline (test)</button>
       </div>
     </section>
+    <p id="added" class="sr" role="status"></p>
   </main>
   <footer>Demo built with <a href="https://github.com/nextcorebdofficial/sitewright">Sitewright</a> by <a href="https://nextcorebd.com">NextCore BD</a>.</footer>
   <script src="app.js" defer></script>

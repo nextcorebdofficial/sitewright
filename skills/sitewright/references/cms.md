@@ -51,6 +51,21 @@ A new block theme has gaps that are easy to miss:
 - `front-page.html` overrides the page the owner edits. If they should edit the home page, keep the words in the page content or patterns, not in the template.
 - Escape every output (`esc_html`, `esc_attr`, `esc_url`), check nonce and capability on every form and admin action, and use `$wpdb->prepare`.
 
+## Shopify: check a theme without a store
+
+The linter needs only Node, no account:
+
+```
+npx @shopify/cli@latest theme check --path <theme folder>
+```
+
+Start from Shopify's own skeleton theme (`npx @shopify/cli@latest theme init`) when there is no theme yet. Fix every error before showing the owner.
+
+- Build sections with a `{% schema %}`: settings for each text and picture, blocks for repeated items, and a preset so the owner can add it in the editor. Put `{{ block.shopify_attributes }}` on each block.
+- Escape settings and customer text (`| escape`); use `image_url` with a width and `image_tag`, never a fixed image address.
+- The linter does not show the page. `theme dev` with the owner's store, or a free development store, does; work on an unpublished copy of the theme and let the owner publish.
+- Prices, stock and checkout belong to Shopify. Do not rebuild them in the theme.
+
 ## Migration between platforms
 Inventory URLs, content, media, users, orders and SEO data; run a trial import; map redirects; compare counts; keep the old site available until the owner accepts the new one. Passwords usually cannot be moved: plan a reset.
 

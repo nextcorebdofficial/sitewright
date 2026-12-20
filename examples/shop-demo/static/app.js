@@ -33,7 +33,11 @@ async function load() {
 function card(p) {
   const add = el("button", { className: "button", type: "button", textContent: p.stock ? "Add" : "Sold out", disabled: !p.stock });
   add.setAttribute("aria-label", "Add " + p.name + " to basket");
-  add.addEventListener("click", () => change(p.id, 1));
+  add.dataset.add = p.id;
+  add.addEventListener("click", () => {
+    change(p.id, 1);
+    $("#added").textContent = p.name + ": " + basket.get(p.id) + " in your basket.";
+  });
   return el("li", {},
     el("img", { src: p.image, alt: p.name, loading: "lazy", width: 640, height: 480 }),
     el("div", {},
@@ -76,6 +80,15 @@ function draw() {
   $("#basket").replaceChildren(...rows);
   if (focused) document.querySelector(`[data-key="${focused}"]`)?.focus();
   $("#empty").hidden = rows.length > 0;
+  // On a phone the basket is far below the list, so the button and the menu answer too.
+  for (const b of document.querySelectorAll("[data-add]")) {
+    const p = products.find((x) => String(x.id) === b.dataset.add), qty = basket.get(p.id);
+    if (b.disabled) continue;
+    b.textContent = qty ? "Added " + qty : "Add";
+    b.setAttribute("aria-label", qty ? "Added " + qty + ", add another " + p.name : "Add " + p.name + " to your basket");
+  }
+  const count = [...basket.values()].reduce((a, b) => a + b, 0);
+  $("#count").textContent = count ? " (" + count + ")" : "";
   const t = totals();
   $("#shipping").textContent = money(t.shipping);
   $("#total").textContent = money(t.total);

@@ -27,7 +27,7 @@ Score each line 0 to 4 (0 broken, 2 acceptable, 4 strong) and write one sentence
 6. **Imagery**: real or specific, sized correctly, with alt text; no stock filler that could belong to any business.
 7. **Copy**: specific and short; buttons say what happens; errors say how to fix it.
 8. **States**: loading, empty, error, success, long text, and no JavaScript for content pages.
-9. **Interaction**: visible focus, hover and active feedback, targets about 44px, forms keep input after an error.
+9. **Interaction**: visible focus, hover and active feedback, targets about 44px, forms keep input after an error. Every press answers where the finger is: an "Add" button that only changes a basket further down the page looks broken on a phone.
 10. **Distinctness**: cover the logo; could this belong to a competitor? If yes, change one thing that comes from this business's own world (a material, a place, a product).
 
 Report the total out of 40 and the three weakest lines. Do not hide a low score: fix it or tell the user.

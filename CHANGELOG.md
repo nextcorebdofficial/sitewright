@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.10.2
+
+- Every plugin command now has its own behaviour test. They run without a shell, so they check that a command loads, reads the right guides, finds planted faults in a page it is given, and says plainly when it could not measure something
+- CMS guide: checking a Shopify theme with the official linter, no account needed. Tried on Shopify's skeleton theme with a working and a broken section
+- Demos, found by running our own design review: the "Add" button now shows how many were added, the menu shows the count and screen readers hear it. On a phone the basket is far below, so a press looked as if nothing happened. The bakery also shows an address
+- Design review guide: every press should answer where the finger is
+
 ## v0.10.1
 
 - SSLCommerz guide completed from the provider's own code: endpoints, what to compare before marking an order paid, and two unsafe habits in the sample to avoid

@@ -17,7 +17,7 @@
   <p class="notice">Demo site for a fictional bakery. No real orders are taken.</p>
   <header class="top">
     <a class="brand" href="./">Morning Crust</a>
-    <nav aria-label="Main"><a href="#menu">Menu</a><a href="#order">Order</a><a href="#visit">Visit</a></nav>
+    <nav aria-label="Main"><a href="#menu">Menu</a><a href="#order">Order<span id="count"></span></a><a href="#visit">Visit</a></nav>
   </header>
   <main>
     <section class="hero">
@@ -63,11 +63,13 @@
 
     <section id="visit" aria-labelledby="visit-title">
       <h2 id="visit-title">Visit</h2>
+      <p>12 Mill Lane, next to the old water mill. (A made-up address.)</p>
       <dl class="hours">
         <div><dt>Tuesday to Sunday</dt><dd>7:00 to 16:00</dd></div>
         <div><dt>Monday</dt><dd>Closed</dd></div>
       </dl>
     </section>
+    <p id="added" class="sr" role="status"></p>
   </main>
   <footer>Demo built with <a href="https://github.com/nextcorebdofficial/sitewright">Sitewright</a> by <a href="https://nextcorebd.com">NextCore BD</a>.</footer>
   <script src="app.js" defer></script>
