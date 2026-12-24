@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.11.0
+
+- No commands to remember. Say "check my site", "does it look good?" or "can I publish it?" in any language and Sitewright picks the right job. The five commands stay as shortcuts, and the same instructions now also work when the skill is installed without the plugin
+- New `site_sweep.py`: reads every page in a site's sitemap for repeated titles, wrong canonicals, broken inside and outside links, share images of the wrong size, and claims such as "500+ clients" that someone should verify
+- New `use_check.py`: uses a site like a visitor, at seven widths, in landscape, at 200% zoom, through the phone menu and on a missing page. It measures the real press area of small controls and waits for late cookie banners. It sends nothing
+- Owner's facts: put the right phone, email and your own rules in `.sitewright/facts.json` and the checks enforce them
+- Demos: the new checks found "Add" buttons under 44px and forms without a privacy note, which our own rules require. Both are fixed
+- New guide `checks.md` for audits, design reviews, search, launch checks and resuming
+
 ## v0.10.2
 
 - Every plugin command now has its own behaviour test. They run without a shell, so they check that a command loads, reads the right guides, finds planted faults in a page it is given, and says plainly when it could not measure something

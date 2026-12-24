@@ -303,3 +303,87 @@ def test_every_named_file_exists():
         if page.parent.name == "references":
             for name in re.findall(r"`([\w-]+\.md)`", text):
                 assert (skill / "references" / name).exists() or name in {"brief.md", "decisions.md", "progress.md", "notes.md", "README.md", "SKILL.md", "THIRD_PARTY_NOTICES.md"}, f"{page.name}: {name}"
+
+
+@pytest.fixture
+def faulty_site():
+    """A small live site with one planted fault for each thing the two live checks look for."""
+    pages = {}
+
+    class Handler(SimpleHTTPRequestHandler):
+        def do_GET(self):
+            soft = self.path.startswith("/page-that")
+            body = pages.get(self.path)
+            self.send_response(200 if body or soft else 404)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write((body or "nothing here").encode())
+
+        do_HEAD = do_GET
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    base = f"http://127.0.0.1:{server.server_port}"
+    pages["/sitemap.xml"] = "".join(f"<url><loc>{base}{p}</loc></url>" for p in ("/", "/a", "/dead"))
+    pages["/a"] = "<title>Same</title><h1>A</h1>"
+    pages["/"] = f"""<html><head><title>Same</title><link rel="canonical" href="{base}/other"><meta property="og:image" content="/og.png">
+<style>#dot{{position:relative;width:30px;height:6px;padding:0;border:0;margin:60px}}#dot::after{{content:'';position:absolute;inset:-20px -8px}}</style></head>
+<body style="margin:0"><header><button aria-expanded="false" style="width:20px;height:20px" onclick="let n=document.getElementById('m');n.hidden=false;setTimeout(()=>n.hidden=true,1200)">M</button></header>
+<nav id="m" hidden><a href="/a">A</a><a href="/a?b">B</a></nav><h1>One</h1><h1>Two</h1><button id="dot" aria-label="Slide"></button>
+<div style="width:700px">wide</div><div aria-hidden="true"><input name="trap"></div><a href="/gone">gone</a><a href="tel:+15550000000">call</a><a href="mailto:x@wrong.example">mail</a>
+<p>Trusted by 500+ happy clients. We cannot guarantee a first page ranking. Now 20% off.</p></body></html>"""
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield base
+    server.shutdown()
+
+
+@pytest.fixture
+def facts(tmp_path):
+    path = tmp_path / "facts.json"
+    path.write_text('{"phones": ["+1 555 123 4567"], "emails": ["hello@shop.example"], "watch": {"old discount": "20% off"}}', encoding="utf-8")
+    return str(path)
+
+
+def test_sweep_reads_the_whole_sitemap(faulty_site, facts, capsys):
+    assert load("site_sweep").main([faulty_site, "--facts", facts]) == 1
+    out = capsys.readouterr().out
+    for text in ("/dead: page in the sitemap answered 404", "share image answered 404", "broken link (404)", "canonical link points at another",
+                 "2 pages share one title", "2 h1 headings", "500+ happy clients", "old discount?"):
+        assert text in out
+    assert "ranking promise" not in out  # an honest "we cannot guarantee" is not a promise
+
+
+def test_live_checks_work_in_a_subfolder_without_a_sitemap(tmp_path, capsys):
+    (tmp_path / "sub").mkdir()
+    site(tmp_path / "sub", GOOD)
+
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(tmp_path)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        load("site_sweep").main([f"http://127.0.0.1:{server.server_port}/sub", "--max-external", "0"])
+    finally:
+        server.shutdown()
+    out = capsys.readouterr().out
+    assert "/sub/sitemap.xml: sitemap answered 404" in out and "site_sweep: 2 pages" in out
+
+
+def test_sweep_explains_what_it_cannot_read(tmp_path, capsys):
+    sweep = load("site_sweep")
+    assert sweep.main(["http://127.0.0.1:9"]) == 2
+    (tmp_path / "bad.json").write_text("[1]", encoding="utf-8")
+    assert sweep.main(["http://127.0.0.1:9", "--facts", str(tmp_path / "bad.json")]) == 2
+
+
+def test_use_check_acts_like_a_visitor(faulty_site, facts, tmp_path, capsys):
+    pytest.importorskip("playwright")
+    assert load("use_check").main([faulty_site, "--facts", facts, "--out", str(tmp_path / "s")]) == 1
+    out = capsys.readouterr().out
+    for text in ("scrolls sideways", "phone menu closes by itself", "answers 200 instead of 404", "wrong phone", "wrong email", "M 20x20"):
+        assert text in out
+    assert "Slide" not in out and "trap" not in out  # a large invisible press area counts, a hidden spam trap does not

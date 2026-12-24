@@ -18,3 +18,4 @@ li{margin-bottom:.5rem}
 .gallery img{margin:0 0 .4rem}
 footer{border-top:1px solid #2a3150;margin-top:3rem;padding-block:1.5rem;font-size:.95rem}
 .tap{display:inline-block;padding-block:.25rem}
+header nav a, nav a{display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem}

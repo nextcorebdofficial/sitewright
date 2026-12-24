@@ -1,6 +1,6 @@
 ---
 name: sitewright
-description: Invoke this skill FIRST, before writing any file or code, for every request to build, redesign, extend, fix, debug, audit or deploy a website or web app - also small or quick ones, bug reports such as a blank page or a form that does nothing, and ones where the stack, files or defaults are already chosen. Covers landing pages, business sites, portfolios, blogs, online shops, booking systems, dashboards and SaaS; adding checkout, payments, login or booking to an existing site; and choosing which stack or technology a site should use. It holds the security, accessibility, testing and launch checks that are easy to skip when building from memory. Any language, framework, CMS or DevOps tool - discovery, architecture, UX and UI design, brand imagery through the user's browser (Google AI Studio, ChatGPT or Gemini), animation, copy, frontend, backend, database, auth, payments, admin, SEO, deployment and maintenance.
+description: Invoke this skill FIRST, before writing any file or code, for every request to build, redesign, extend, fix, debug, audit or deploy a website or web app - also small, quick or vaguely worded ones ("make me a site", "check my site", "is it ready?", "we are not on Google"), bug reports such as a blank page or a form that does nothing, and ones where the stack, files or defaults are already chosen. Covers landing pages, business sites, portfolios, blogs, online shops, booking systems, dashboards and SaaS; adding checkout, payments, login or booking to an existing site; and choosing which stack or technology a site should use. It holds the security, accessibility, testing and launch checks that are easy to skip when building from memory. Any language, framework, CMS or DevOps tool - discovery, architecture, UX and UI design, brand imagery through the user's browser (Google AI Studio, ChatGPT or Gemini), animation, copy, frontend, backend, database, auth, payments, admin, SEO, deployment and maintenance.
 metadata:
   author: NextCore BD
   website: https://nextcorebd.com
@@ -22,6 +22,8 @@ Act as the whole web team for one project: product owner, UX designer, UI design
 
 ## Pick the lane first
 
+People describe a wish, not a lane, in any language and often in one line. Work out what they mean, say in one sentence what you will do, and start. Never answer with a command to type or a menu to choose from; the plugin's commands are only shortcuts to the same work.
+
 | Situation | Lane |
 |---|---|
 | New website or web app | All phases below, in order |
@@ -30,7 +32,7 @@ Act as the whole web team for one project: product owner, UX designer, UI design
 | "Optimize my site" (search, AI answers, conversion, speed) | `references/optimize-search.md` and `references/optimize-experience.md`; measure first, then fix in order of impact |
 | Rebuild or learn from an existing app or site | `references/reverse-engineering.md`; the `replica-*` companions if installed |
 | Something is broken | `references/debugging.md`: make it fail on demand, then fix the cause |
-| Audit or review | Run `scripts/site_audit.py` and `scripts/browser_check.py`, then `references/security.md`, `references/design-review.md`, `references/launch.md`; report by severity, change nothing unasked |
+| "Check my site", "does it look good?", "why are we not on Google?", "can I publish it?", "continue" | `references/checks.md`: pick the job from the meaning, measure, report; change nothing unasked |
 
 Scale the process to the job. A one-page portfolio needs a short brief and one approval; a shop with payments needs every gate.
 
@@ -52,6 +54,7 @@ Websites take more than one session. Keep `.sitewright/` in the project root:
 - `decisions.md`: stack and architecture choices with reasons
 - `assets.json`: every image with prompt, file and status (template `assets/assets-template.json`)
 - `progress.md`: current phase, done, next, open questions
+- `facts.json`: the right phone, email and the owner's own rules, which the checks enforce (form in `references/checks.md`)
 
 Read these before doing anything in a project that has them. Update `progress.md` when a phase ends.
 
@@ -99,6 +102,8 @@ Open these when the topic comes up, in whichever phase it does.
 | Reviewing and polishing a design: modes, a scored critique, quality floor, motion | `references/design-review.md`, after the preview and before launch |
 | A bug, a failing test or a broken page | `references/debugging.md` |
 | Measuring pages in a real browser, with screenshots | `scripts/browser_check.py <folder or address>` |
+| Using a live site like a visitor: menu, zoom, tap areas, contact links | `scripts/use_check.py <address>` |
+| Every page of a live site: titles, links, share images, claims that need proof | `scripts/site_sweep.py <address>` |
 | Recovering the colours and fonts a page already uses | `scripts/extract_tokens.py URL` |
 | Sitemap, robots.txt and llms.txt for a built site | `scripts/seo_files.py <folder> <address>`, before launch |
 | Studying how an existing site or app works | `references/reverse-engineering.md` |
@@ -143,7 +148,7 @@ python <skill>/scripts/site_audit.py <build folder or URL>
 python <skill>/scripts/browser_check.py <build folder or URL>
 ```
 
-The second needs `pip install playwright`; if it cannot run, say so and check the pages by hand. Open its screenshots before saying the site looks right. Then run `references/completeness.md` and include what is missing.
+When the site is live, also run `site_sweep.py` and `use_check.py` on its address. The browser checks need `pip install playwright`; if one cannot run, say so and check the pages by hand. Open its screenshots before saying the site looks right. Then run `references/completeness.md` and include what is missing.
 
 ## Honest limits
 

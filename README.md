@@ -26,11 +26,11 @@ One line inside Claude Code (2.1.275 or later):
 /plugin install sitewright --marketplace nextcorebdofficial/sitewright
 ```
 
-Then, in an empty folder:
+Then say what you want, in your own words and your own language:
 
-```
-/sitewright:sitewright I want an online shop for my handmade leather bags
-```
+> I want an online shop for my handmade leather bags
+
+There is nothing to memorise. If it does not start by itself, begin with `/sitewright:sitewright`.
 
 For Cursor, Codex and other agents that read skills:
 
@@ -38,15 +38,18 @@ For Cursor, Codex and other agents that read skills:
 npx skills add nextcorebdofficial/sitewright
 ```
 
-The plugin also adds five commands you start yourself:
+## Just say it
 
-| Command | What you get |
+| You say | What happens |
 |---|---|
-| `/sitewright:audit [address or folder]` | What is wrong with a site, worst first. Changes nothing |
-| `/sitewright:review-design [address or folder]` | A score out of 40 from real screenshots, with the weakest points |
-| `/sitewright:seo [address or folder]` | What keeps a site out of search results and AI answers, and the fixes |
-| `/sitewright:launch` | Go or no-go before publishing |
-| `/sitewright:resume` | Pick up a project where the last session stopped |
+| "Make a website for my clinic, patients should book online" | A short brief for you to approve, then design, build, tests |
+| "Check my site: https://..." | What is wrong, worst first. Nothing is changed |
+| "Does my site look good?" | A score out of 40 from real screenshots, with the weakest points |
+| "Why are we not on Google?" | What keeps the site out of search and AI answers, and the fixes |
+| "Can I publish it now?" | Go or no-go, with what is missing |
+| "Continue" | Picks up where the last session stopped |
+
+Prefer commands? The plugin has shortcuts for the same jobs: `/sitewright:audit`, `/sitewright:review-design`, `/sitewright:seo`, `/sitewright:launch` and `/sitewright:resume`.
 
 ## See sites made this way
 
@@ -58,16 +61,24 @@ All three businesses are made up. Each has a FastAPI and SQLite backend with tes
 
 ## The launch checks
 
-Before calling a site finished, Sitewright runs two scripts on it. They work on any stack and also run on their own:
+Before calling a site finished, Sitewright runs its own scripts on it. They work on any stack and also run on their own:
 
 ```bash
 python skills/sitewright/scripts/site_audit.py https://your-site.example
 python skills/sitewright/scripts/browser_check.py https://your-site.example
+python skills/sitewright/scripts/site_sweep.py https://your-site.example
+python skills/sitewright/scripts/use_check.py https://your-site.example --paths contact
 ```
 
 **`site_audit.py`** reads the files and needs only Python. It fails on broken links and files, secret keys left in public code, private files about to be published, buttons and fields without a name, images without alt text, invalid structured data and leftover placeholder text. It warns about missing search and sharing tags, repeated titles, heavy files, missing security headers and stock phrases.
 
 **`browser_check.py`** opens the pages in your installed Chrome or Edge at phone, tablet and desktop width and saves screenshots. It finds sideways scroll, stretched or broken images, faint text, tiny tap targets, keyboard focus you cannot see, console errors, content that jumps while loading, and pages that are empty without JavaScript. When we first ran it on our own demos it found a layout jump and form text that made iPhones zoom; both are fixed.
+
+**`site_sweep.py`** reads every page in the sitemap of a live site. It finds repeated titles, wrong canonical links, broken links inside and outside, share images of the wrong size, and lists claims such as "500+ clients" for you to verify.
+
+**`use_check.py`** uses a live site like a visitor: seven screen widths, landscape, 200% zoom, the phone menu, a missing page, and the real press area of small buttons. It blocks everything that would send data, so no form is submitted. On our own agency site it found a cookie banner cut off on small phones.
+
+**Your own rules.** Tell it your right phone number, email or things the site must never say. Sitewright keeps them in `.sitewright/facts.json` and the checks hold every page to them.
 
 ## Tools you can run on their own
 
@@ -77,6 +88,8 @@ All are in `skills/sitewright/scripts/`.
 |---|---|---|
 | `site_audit.py <folder or URL>` | The file check above | Python |
 | `browser_check.py <folder or URL>` | The browser check above | Python, Playwright, Chrome or Edge |
+| `site_sweep.py <URL>` | The check of every page above | Python |
+| `use_check.py <URL>` | The visitor check above | Python, Playwright, Chrome or Edge |
 | `seo_files.py <folder> <address>` | Writes `sitemap.xml`, `robots.txt` and `llms.txt` | Python |
 | `extract_tokens.py <URL>` | Lists the colours, fonts and corner radii a page uses | Python |
 | `slice_sheet.py`, `process_images.py`, `check_images.py` | Cut product sheets, remove backgrounds, make WebP, check files | Python, Pillow |
@@ -92,6 +105,7 @@ Claude Code (as a plugin or a skill), the Claude apps (upload the release file),
 - A booking website for my dental clinic
 - Which technology should I use for a news portal?
 - Redesign this site without breaking its URLs
+- Our phone number changed, find every place it is wrong
 - My WooCommerce store is slow, find out why
 - Move this WordPress blog to a static site
 - Audit my store for security problems
@@ -202,7 +216,7 @@ Installed this way, the command is `/sitewright`. Copying replaces skills that h
 
 **Can I sell it?** No. You can use, study and change it, but you cannot sell Sitewright or a paid service that is mainly Sitewright. Websites you build with it are yours, and you can charge clients for them.
 
-**Do I need to code?** No. It explains decisions in plain language and you approve them.
+**Do I need to code or learn commands?** No. Say what you want in plain words. It explains decisions and you approve them.
 
 **Which languages does it work in?** It replies in the language you write in.
 
@@ -212,7 +226,7 @@ Installed this way, the command is `/sitewright`. Copying replaces skills that h
 
 ## What it runs and sends
 
-- Sitewright's scripts run on your computer and have no telemetry. `site_audit.py`, `browser_check.py` and `extract_tokens.py` open only the address you give, pages on the same site and the files those pages load. `site_audit.py --own-site` also asks for a few files that should not be public; use it on your own site only.
+- Sitewright's scripts run on your computer and have no telemetry. `site_audit.py`, `browser_check.py`, `use_check.py` and `extract_tokens.py` open only the address you give, pages on the same site and the files those pages load. `site_sweep.py` also asks each outside link on those pages whether it still works. `site_audit.py --own-site` also asks for a few files that should not be public; use it on your own site only.
 - For images it works in your own browser, so your prompts go to the image tool you choose, under your account. It asks before the first one.
 - It does not sign in, pay, accept terms or deploy without your yes.
 - `npx skills add` is a third-party installer with its own telemetry. Set `DISABLE_TELEMETRY=1` to turn that off.
