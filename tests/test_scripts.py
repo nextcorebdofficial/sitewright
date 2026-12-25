@@ -331,7 +331,7 @@ def faulty_site():
     pages["/"] = f"""<html><head><title>Same</title><link rel="canonical" href="{base}/other"><meta property="og:image" content="/og.png">
 <style>#dot{{position:relative;width:30px;height:6px;padding:0;border:0;margin:60px}}#dot::after{{content:'';position:absolute;inset:-20px -8px}}</style></head>
 <body style="margin:0"><header><button aria-expanded="false" style="width:20px;height:20px" onclick="let n=document.getElementById('m');n.hidden=false;setTimeout(()=>n.hidden=true,1200)">M</button></header>
-<nav id="m" hidden><a href="/a">A</a><a href="/a?b">B</a></nav><h1>One</h1><h1>Two</h1><button id="dot" aria-label="Slide"></button>
+<nav id="m" hidden><a href="/a">A</a><a href="/a?b">B</a></nav><h1>One</h1><h1>Two</h1><button id="dot" aria-label="Slide" onclick="this.title='chosen'"></button>
 <div style="width:700px">wide</div><div aria-hidden="true"><input name="trap"></div><a href="/gone">gone</a><a href="tel:+15550000000">call</a><a href="mailto:x@wrong.example">mail</a>
 <p>Trusted by 500+ happy clients. We cannot guarantee a first page ranking. Now 20% off.</p></body></html>"""
     threading.Thread(target=server.serve_forever, daemon=True).start()
