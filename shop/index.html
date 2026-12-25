@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fern &amp; Kiln: handmade stoneware (demo shop)</title>
+  <meta name="description" content="Handmade mugs, bowls and vases in small batches. A demo shop for a fictional pottery studio with test payments.">
+  <meta property="og:title" content="Fern &amp; Kiln (Sitewright demo)">
+  <meta property="og:description" content="A demo pottery shop with stock, shipping and test payments.">
+  <meta property="og:image" content="https://nextcorebdofficial.github.io/sitewright/shop/img/bowl.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="static-demo" content="1">
+  <link rel="canonical" href="https://nextcorebdofficial.github.io/sitewright/shop/">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Fern & Kiln", "url": "https://nextcorebdofficial.github.io/sitewright/shop/", "publisher": {"@type": "Organization", "name": "NextCore BD", "url": "https://nextcorebd.com"}}</script>
+</head>
+<body>
+  <a class="skip" href="#shop">Skip to the shop</a>
+  <p class="notice">Demo shop for a fictional studio. Test payments only: no money moves and nothing is shipped.</p>
+  <header class="top">
+    <a class="brand" href="./">Fern &amp; Kiln</a>
+    <nav aria-label="Main"><a href="#shop">Shop</a><a href="#basket-title">Basket<span id="count"></span></a></nav>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Stoneware made in small batches</h1>
+      <p>Thrown, glazed and fired by hand. When a piece is gone, the next batch takes about a month. Shipping is $7, free from $80.</p>
+    </section>
+
+    <section id="shop" aria-labelledby="shop-title">
+      <h2 id="shop-title">In stock now</h2>
+      <p id="shop-status" role="status">Loading the shop…</p>
+      <ul id="products" class="grid"></ul>
+    </section>
+
+    <section aria-labelledby="basket-title">
+      <h2 id="basket-title">Basket</h2>
+      <div class="order">
+        <div class="box">
+          <ul id="basket"></ul>
+          <p id="empty">Your basket is empty.</p>
+          <p class="line">Shipping <span id="shipping">$0.00</span></p>
+          <p class="line total">Total <strong id="total">$0.00</strong></p>
+        </div>
+        <form id="checkout" novalidate>
+          <label>Name <input name="name" autocomplete="name" required minlength="2" maxlength="60"></label>
+          <label>Email <input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+          <label class="wide">Delivery address <textarea name="address" rows="3" autocomplete="street-address" required minlength="10" maxlength="300"></textarea></label>
+          <p class="wide hint">What happens to your details: <a href="privacy.html">privacy note</a>.</p>
+          <button class="button wide" type="submit">Continue to test payment</button>
+          <p id="message" class="wide" role="alert"></p>
+        </form>
+      </div>
+      <div id="pay" class="box" hidden>
+        <h3>Test payment</h3>
+        <p id="pay-text"></p>
+        <p>This stands in for a payment provider. It asks for no card details.</p>
+        <button class="button" type="button" data-outcome="paid">Pay (test)</button>
+        <button class="button quiet" type="button" data-outcome="declined">Decline (test)</button>
+      </div>
+    </section>
+    <p id="added" class="sr" role="status"></p>
+  </main>
+  <footer><a href="privacy.html">Privacy</a>. Demo built with <a href="https://github.com/nextcorebdofficial/sitewright">Sitewright</a> by <a href="https://nextcorebd.com">NextCore BD</a>.</footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

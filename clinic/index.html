@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brightwell Dental: book a visit online (demo)</title>
+  <meta name="description" content="Pick a service, see the free times and book in a minute. A demo booking site for a fictional dental clinic.">
+  <meta property="og:title" content="Brightwell Dental (Sitewright demo)">
+  <meta property="og:description" content="A demo appointment booking site with real free times and no double booking.">
+  <meta property="og:image" content="https://nextcorebdofficial.github.io/sitewright/clinic/img/hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="static-demo" content="1">
+  <link rel="canonical" href="https://nextcorebdofficial.github.io/sitewright/clinic/">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Brightwell Dental", "url": "https://nextcorebdofficial.github.io/sitewright/clinic/", "publisher": {"@type": "Organization", "name": "NextCore BD", "url": "https://nextcorebd.com"}}</script>
+</head>
+<body>
+  <a class="skip" href="#book">Skip to booking</a>
+  <p class="notice">Demo site for a fictional clinic. No appointment is made.</p>
+  <header class="top">
+    <a class="brand" href="./">Brightwell Dental</a>
+    <nav aria-label="Main"><a href="#services">Services</a><a href="#book">Book</a><a href="#cancel">Cancel</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <img src="img/hero.webp" alt="A bright reception with an oak desk, two chairs and a plant" width="1536" height="1024" fetchpriority="high">
+      <div class="hero-text">
+        <h1>Book your visit in a minute</h1>
+        <p>See the free times, pick one, done. Monday to Saturday, 9:00 to 17:00.</p>
+        <a class="button" href="#book">See free times</a>
+      </div>
+    </section>
+
+    <section id="services" aria-labelledby="services-title">
+      <h2 id="services-title">Services</h2>
+      <ul id="service-list" class="grid"></ul>
+    </section>
+
+    <section id="book" aria-labelledby="book-title">
+      <h2 id="book-title">Book a visit</h2>
+      <form id="booking" novalidate>
+        <label>Service <select name="service" required></select></label>
+        <label>Date <input name="day" type="date" required></label>
+        <fieldset class="wide"><legend>Free times</legend><div id="times" class="times"></div><p id="times-status" role="status">Pick a date to see the times.</p></fieldset>
+        <label>Name <input name="name" autocomplete="name" required minlength="2" maxlength="60"></label>
+        <label>Phone <input name="phone" type="tel" autocomplete="tel" required maxlength="24"></label>
+        <p class="wide hint">We use your name and number only for this visit. Please do not send health details here.</p>
+        <p class="wide hint">What happens to your details: <a href="privacy.html">privacy note</a>.</p>
+        <button class="button wide" type="submit">Book</button>
+        <p id="message" class="wide" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="cancel" aria-labelledby="cancel-title">
+      <h2 id="cancel-title">Cancel a visit</h2>
+      <form id="cancel-form" novalidate>
+        <label>Booking code <input name="code" autocomplete="off" required maxlength="20"></label>
+        <label>Phone <input name="phone" type="tel" autocomplete="tel" required maxlength="24"></label>
+        <button class="button quiet wide" type="submit">Cancel visit</button>
+        <p id="cancel-message" class="wide" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <footer><a href="privacy.html">Privacy</a>. Demo built with <a href="https://github.com/nextcorebdofficial/sitewright">Sitewright</a> by <a href="https://nextcorebd.com">NextCore BD</a>.</footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
