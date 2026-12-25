@@ -100,7 +100,7 @@ def main(argv=None):
     if any(re.match(r"/[A-Za-z]:", p) for p in paths):  # Git Bash on Windows turns "/contact" into "C:/Program Files/Git/contact"
         print("Cannot check: write --paths without the leading slash, such as contact,pricing", file=sys.stderr)
         return 2
-    phones, mails = {}, {}
+    phones, mails, homes = {}, {}, [root, root[:-1]]
 
     def guard(route):
         r = route.request
@@ -245,7 +245,7 @@ def main(argv=None):
         page, response = open_page(chrome, "/page-that-does-not-exist-4o4", 1366, 768)
         if response.status != 404:
             found.append(("FAIL", "/page-that-does-not-exist", f"a missing page answers {response.status} instead of 404"))
-        if not page.locator(f"a[href='/'], a[href='{root}'], a[href='{root[:-1]}']").count():
+        if not page.evaluate("homes => [...document.querySelectorAll('a[href]')].some(a => a.getAttribute('href') === '/' || homes.includes(a.href))", homes):
             found.append(("WARN", "/page-that-does-not-exist", "the 404 page has no link home"))
         page.screenshot(path=str(out / "404-1366.png"))
         page.context.close()
@@ -289,6 +289,7 @@ def main(argv=None):
     def choose_pages(chrome, _):
         """The pages where a visitor acts, taken from the home page's own links."""
         page, _ = open_page(chrome, "/", 1366, 768, settle=1500)
+        homes.extend(page.evaluate("() => [...document.querySelectorAll('link[rel=canonical]')].map(a => a.href)"))  # a copy may link to its public address
         near = []
         for link in page.evaluate("() => [...document.querySelectorAll('a[href]')].map(a => a.href.split('#')[0].split('?')[0])"):
             if link.startswith(root) and link != root and not re.search(r"\.(?!html?$|php$)\w{2,5}$", urlsplit(link).path):

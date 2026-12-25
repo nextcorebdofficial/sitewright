@@ -411,9 +411,11 @@ def test_use_check_presses_buttons(tmp_path, capsys):
     server, base = load("browser_check").serve(tmp_path)
     try:
         load("use_check").main([base, "--out", str(tmp_path / "s")])
+        out = capsys.readouterr().out
+        summary = load("check_site").run("use_check", base, "--out", str(tmp_path / "s"))[2]
     finally:
         server.shutdown()
-    out = capsys.readouterr().out
+    assert "Browsers:" in summary and "Not checked:" in summary
     assert "nothing happens when pressed: Dead | Also dead" in out
     assert "phone link has no number" in out and "pages: /, /contact.html." in out  # it found the contact page by itself
 

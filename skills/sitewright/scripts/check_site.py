@@ -88,7 +88,8 @@ def run(name, *arguments):
     if done.returncode not in (0, 1) or not summary:
         return name, found, "", (done.stderr.strip().splitlines() or ["stopped without a reason"])[-1][:200]
     summary = summary.removeprefix(name + ": ").split(" Screenshots:")[0]
-    return name, found, summary + took, ""
+    scope = next((" - " + line.strip() for line in lines if "Not checked:" in line), "")  # what nobody looked at belongs in the report
+    return name, found, summary + took + scope, ""
 
 
 def serve(folder):

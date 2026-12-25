@@ -25,4 +25,5 @@ jobs:
       - run: python site/build.py
       - run: python skills/sitewright/scripts/site_audit.py _pages --strict
       - run: python skills/sitewright/scripts/browser_check.py _pages --pages 4 --strict
-      - run: python skills/sitewright/scripts/check_site.py _pages
+      - run: python skills/sitewright/scripts/check_site.py _pages | tee check.txt
+      - run: grep -q "firefox, webkit" check.txt
