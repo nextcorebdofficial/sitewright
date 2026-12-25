@@ -80,6 +80,8 @@ It saves a report and compares it with the last run, so you see what is fixed an
 
 **`use_check.py`** uses a live site like a visitor: seven screen widths, landscape, 200% zoom, the phone menu, a missing page, buttons that do nothing when pressed, and the real press area of small buttons. It blocks everything that would send data, so no form is submitted. On our own agency site it found a cookie banner cut off on small phones.
 
+Firefox and Safari's engine are tried too once you run `python -m playwright install firefox webkit`. Our three demos pass in Chrome, Edge, Firefox and that engine on every push. A real iPhone is still worth a look by hand.
+
 **Your own rules.** Tell it your right phone number, email or things the site must never say. Sitewright keeps them in `.sitewright/facts.json` and the checks hold every page to them.
 
 ## Tools you can run on their own
