@@ -56,6 +56,7 @@ class Page(HTMLParser):
         self.json_ld = []
         self._json = False
         self.label_for = set()
+        self.forms, self.dead, self._link = [], [], None
         self._stack = []  # open title, heading, label, script and style tags
 
     def handle_starttag(self, tag, attrs):
@@ -73,6 +74,18 @@ class Page(HTMLParser):
         elif name or (tag == "img" and a.get("alt", "").strip()):
             for item in self._open:
                 item[2] = True
+        if tag == "a" and "href" in a:
+            self._link = [a, name]
+        elif self._link and tag == "img":
+            self._link[1] += a.get("alt", "")
+        if tag == "form":
+            self.forms.append({"action": a.get("action", ""), "method": a.get("method", "get").lower(), "password": False})
+        elif tag == "input" and a.get("type", "").lower() == "password" and self.forms:
+            self.forms[-1]["password"] = True
+        if a.get("onclick") and tag in ("div", "span", "li", "p", "td", "img", "section") and not (a.get("role") or a.get("tabindex")):
+            self.dead.append(f"<{tag}> reacts to the mouse only, so keyboard and screen reader users cannot press it; use a button")
+        if tag == "video" and "autoplay" in a and "muted" not in a:
+            self.dead.append("video starts by itself with sound: browsers block it, and visitors leave; add muted")
         if tag == "iframe" and not name and "hidden" not in a:
             self.unnamed.append(("iframe", a.get("src", "iframe")))
         if tag == "html":
@@ -130,13 +143,27 @@ class Page(HTMLParser):
             item = self._open.pop()
             if not item[2]:
                 self.unnamed.append((item[0], item[1]))
+        if tag == "a" and self._link:
+            self.judge_link(*self._link)
+            self._link = None
         if tag == "script":
             self._json = False
         if tag in self._stack:
             while self._stack.pop() != tag:
                 pass
 
+    def judge_link(self, a, text):
+        href, text = a["href"].strip(), " ".join(text.split())[:40]
+        if re.fullmatch(r"(?:tel|mailto|sms):[\s+]*|https?://(?:wa\.me|api\.whatsapp\.com)/?", href, re.I):
+            self.dead.append(f"FAIL contact link has no number or address in it: {text or href}")
+        elif (href in ("", "#") or href.lower().startswith("javascript:")) and not (a.get("role") or a.get("onclick") or re.search(r"\btop\b", text, re.I)):
+            self.dead.append(f"link leads nowhere: {text or 'no text'}")
+        elif text.lower() in ("click here", "here"):
+            self.dead.append(f"link text does not say where it goes: {text!r}")
+
     def handle_data(self, data):
+        if self._link and not (self._stack and self._stack[-1] in ("script", "style")):
+            self._link[1] += data
         current = self._stack[-1] if self._stack else ""
         if self._json:
             self.json_ld[-1] += data
@@ -205,7 +232,7 @@ def is_local(address):
     return host in ("localhost", "127.0.0.1", "::1") or host.endswith((".localhost", ".test"))
 
 
-def check_page(name, page, found, home=False):
+def check_page(name, page, found, home=False, local=False):
     def add(level, message):
         found.append((level, name, message))
 
@@ -219,6 +246,8 @@ def check_page(name, page, found, home=False):
         add("WARN", "the viewport blocks pinch zoom, which people with low vision need")
     for img in page.images:
         src = img.get("src", "?")[:80]
+        if re.fullmatch(r"\S+\.(?:jpe?g|png|webp|gif|avif|svg)", img.get("alt", "").strip(), re.I):
+            add("WARN", f"alt text is a file name, not a description: {img['alt'][:60]}")
         if "alt" not in img:
             add("FAIL", f"image has no alt attribute: {src}")
         if not (img.get("width") and img.get("height")):
@@ -227,6 +256,15 @@ def check_page(name, page, found, home=False):
         if not named and ident not in page.label_for:
             add("FAIL", f"form field has no label: {label}")
 
+    for problem in sorted(set(page.dead)):
+        add("FAIL" if problem.startswith("FAIL ") else "WARN", problem.removeprefix("FAIL "))
+    for form in page.forms:
+        if form["action"].lower().startswith("http://") and not is_local(form["action"]):
+            add("FAIL", f"form sends what people type without encryption: {form['action'][:80]}")
+        elif not local and form["action"].startswith("http") and is_local(form["action"]):
+            add("FAIL", f"form sends to a development address, so nothing arrives: {form['action'][:80]}")
+        if form["password"] and form["method"] == "get":
+            add("WARN", "form with a password has no method=\"post\": if its script fails, the password lands in the address bar and logs")
     for kind, what in page.unnamed:
         add("WARN" if kind == "iframe" else "FAIL", f"{kind} has no text or label, so screen readers announce nothing useful: {what[:80]}")
     for ident in sorted(page.double_ids):
@@ -332,10 +370,14 @@ def check_repeats(pages, found):
 
 
 def check_anchors(name, page, found):
+    lost = []
     for kind, href in page.links:
         anchor = unquote(href[1:]) if kind == "page" and href.startswith("#") else ""
         if anchor and anchor not in page.ids and anchor != "top" and not re.search(r"[/=!:]", anchor):
-            found.append(("WARN", name, f"link jumps to a part of the page that does not exist: {href}"))
+            lost.append(href)
+    if lost := list(dict.fromkeys(lost)):
+        more = f" (+{len(lost) - 4} more)" if len(lost) > 4 else ""
+        found.append(("WARN", name, f"link jumps to a part of the page that is not in its HTML; if scripts add it, all is well: {', '.join(lost[:4])}{more}"))
 
 
 def audit_folder(root, max_image_kb):
@@ -465,7 +507,7 @@ def audit_url(start, max_pages, max_image_kb, own_site=False):
         html = body.decode("utf-8", errors="replace")
         page = parse(html)
         parsed.append((path, page))
-        check_page(path, page, found, home)
+        check_page(path, page, found, home, is_local(final))
         check_anchors(path, page, found)
         check_secrets(path, html, found)
         sheets += [(path, css) for css in page.styles]

@@ -1,6 +1,6 @@
 ---
 name: sitewright
-description: Invoke this skill FIRST, before writing any file or code, for every request to build, redesign, extend, fix, debug, audit or deploy a website or web app - also small, quick or vaguely worded ones ("make me a site", "check my site", "is it ready?", "we are not on Google"), bug reports such as a blank page or a form that does nothing, and ones where the stack, files or defaults are already chosen. Covers landing pages, business sites, portfolios, blogs, online shops, booking systems, dashboards and SaaS; adding checkout, payments, login or booking to an existing site; and choosing which stack or technology a site should use. It holds the security, accessibility, testing and launch checks that are easy to skip when building from memory. Any language, framework, CMS or DevOps tool - discovery, architecture, UX and UI design, brand imagery through the user's browser (Google AI Studio, ChatGPT or Gemini), animation, copy, frontend, backend, database, auth, payments, admin, SEO, deployment and maintenance.
+description: Invoke this skill FIRST, before writing any file or code, for every request to build, redesign, extend, fix, debug, audit or deploy a website or web app - also small or vaguely worded ones ("make me a site", "check my site", "is it ready?", "we are not on Google"), trouble (the site is down, hacked, slow or blank, sends people elsewhere, a form does nothing), and ones where the stack or files are already chosen. Covers landing pages, business sites, blogs, online shops, booking systems, dashboards and SaaS; adding checkout, payments, login or booking to an existing site; and choosing which stack or technology a site should use. It holds the security, accessibility, testing and launch checks that are easy to skip when building from memory. Any language, framework, CMS or DevOps tool - discovery, architecture, UX and UI design, brand imagery through the user's browser (Google AI Studio, ChatGPT or Gemini), animation, copy, frontend, backend, database, auth, payments, admin, SEO, deployment and maintenance.
 metadata:
   author: NextCore BD
   website: https://nextcorebd.com
@@ -31,8 +31,9 @@ People describe a wish, not a lane, in any language and often in one line. Work 
 | "Which technology should I use?" | Phases 1-2, then stop with a recommendation |
 | "Optimize my site" (search, AI answers, conversion, speed) | `references/optimize-search.md` and `references/optimize-experience.md`; measure first, then fix in order of impact |
 | Rebuild or learn from an existing app or site | `references/reverse-engineering.md`; the `replica-*` companions if installed |
+| The live site is down or hacked | Read the Emergency part of `references/checks.md` first. Reply in about 150 words: likely cause, two or three things to do now, a message to forward. Nothing gets deleted, and restoring a backup loses newer orders |
 | Something is broken | `references/debugging.md`: make it fail on demand, then fix the cause |
-| "Check my site", "does it look good?", "why are we not on Google?", "can I publish it?", "continue" | `references/checks.md`: pick the job from the meaning, measure, report; change nothing unasked |
+| "Check my site", "does it look good?", "why are we not on Google?", "can I publish it?", "it is slow", "change the phone number", "continue" | `references/checks.md`: pick the job from the meaning, measure, and change nothing unasked |
 
 Scale the process to the job. A one-page portfolio needs a short brief and one approval; a shop with payments needs every gate.
 
@@ -44,7 +45,7 @@ A small site skips gates and paperwork, not these. Before writing code, read `re
 - The server validates every input and limits how often one visitor can submit.
 - Every page has a title, description, favicon and share image.
 - The owner can read new submissions without writing SQL, or the report says plainly that they cannot yet.
-- The final report includes the `site_audit.py` summary line.
+- The final report includes the summary lines of `check_site.py`.
 
 ## Project memory
 
@@ -69,7 +70,7 @@ Read these before doing anything in a project that has them. Update `progress.md
 | 5 | Frontend and content | `references/frontend.md` | every page and state renders on phone and desktop | |
 | 6 | Backend and data | `references/backend.md` | real flows work end to end locally | |
 | 7 | Security | `references/security.md` | checklist passed or gaps reported | |
-| 8 | Testing and quality | `references/testing.md`, `references/design-review.md` | build, tests and browser checks pass, `scripts/site_audit.py` and `scripts/browser_check.py` show 0 fail | |
+| 8 | Testing and quality | `references/testing.md`, `references/design-review.md` | build, tests and browser checks pass, `scripts/check_site.py` shows 0 fail | |
 | 9 | Launch and handoff | `references/launch.md` | live if wanted, documented | yes, before deploy |
 
 Read a reference when you reach its phase, not all at once. Skip phase 4 or 6 when the project does not need it, and say why.
@@ -101,6 +102,7 @@ Open these when the topic comes up, in whichever phase it does.
 | No brand yet: choosing colours and fonts | `references/design-directions.md`, in phase 3 |
 | Reviewing and polishing a design: modes, a scored critique, quality floor, motion | `references/design-review.md`, after the preview and before launch |
 | A bug, a failing test or a broken page | `references/debugging.md` |
+| Everything at once, for a folder or a live site, compared with the last run | `scripts/check_site.py <folder or address>` |
 | Measuring pages in a real browser, with screenshots | `scripts/browser_check.py <folder or address>` |
 | Using a live site like a visitor: menu, zoom, tap areas, contact links | `scripts/use_check.py <address>` |
 | Every page of a live site: titles, links, share images, claims that need proof | `scripts/site_sweep.py <address>` |
@@ -141,14 +143,13 @@ If the same fix fails three times, stop. Say what was tried and what was seen, a
 
 End a build with: what was built; how to run it; the address if deployed; what was verified and how; what is not done or not verified; content the user still owes; monthly running cost; and the one or two improvements worth making next.
 
-Before writing the report, run both checks on the built folder or the running address, fix every FAIL, and paste both summary lines into the report:
+Before writing the report, run the checks on the built folder or the running address, fix every FAIL, and paste the summary lines into the report:
 
 ```
-python <skill>/scripts/site_audit.py <build folder or URL>
-python <skill>/scripts/browser_check.py <build folder or URL>
+python <skill>/scripts/check_site.py <build folder or URL>
 ```
 
-When the site is live, also run `site_sweep.py` and `use_check.py` on its address. The browser checks need `pip install playwright`; if one cannot run, say so and check the pages by hand. Open its screenshots before saying the site looks right. Then run `references/completeness.md` and include what is missing.
+When the site is live, run it again on its address. The browser checks need `pip install playwright`; if one cannot run, say so and check the pages by hand. Open its screenshots before saying the site looks right. Then run `references/completeness.md` and include what is missing.
 
 ## Honest limits
 

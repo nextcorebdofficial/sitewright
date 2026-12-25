@@ -14,6 +14,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pillow playwright -r examples/bakery-demo/requirements.txt
+      - run: python -m playwright install --with-deps firefox webkit
       - run: python -m pytest -q tests
       - run: python -m pytest -q test_app.py
         working-directory: examples/bakery-demo
@@ -24,3 +25,4 @@ jobs:
       - run: python site/build.py
       - run: python skills/sitewright/scripts/site_audit.py _pages --strict
       - run: python skills/sitewright/scripts/browser_check.py _pages --pages 4 --strict
+      - run: python skills/sitewright/scripts/check_site.py _pages

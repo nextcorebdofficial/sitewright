@@ -15,7 +15,7 @@ Run the production build, then let the script measure what reading the code cann
 python <skill>/scripts/browser_check.py <build folder or http://localhost:port>
 ```
 
-It needs `pip install playwright` and uses the installed Chrome or Edge. It reports sideways scroll, broken or stretched images, faint text, small tap targets, invisible focus, console errors, failed requests, layout shift and pages that are empty without JavaScript, and saves screenshots. Fix every FAIL, explain or fix each WARN, and **open the screenshots and look at them**. It only opens pages; it does not submit anything. If Playwright cannot be installed, do the same checks with the browser tools you have.
+It needs `pip install playwright` and uses the installed Chrome or Edge. It reports sideways scroll, broken or stretched images, faint text, small tap targets, invisible focus, console errors, failed requests, layout shift and pages that are empty without JavaScript, and saves screenshots. `scripts/check_site.py` runs this together with the other checks and compares with the last run; use it before saying a phase is done. Fix every FAIL, explain or fix each WARN, and **open the screenshots and look at them**. It only opens pages; it does not submit anything. If Playwright cannot be installed, do the same checks with the browser tools you have.
 
 Then by hand, at 360, 768 and 1280px:
 

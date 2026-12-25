@@ -18,6 +18,16 @@ Ask these five, one line each, without adding sub-questions, options that ask so
 4. Do you have a logo or photos? (default: I propose a look and placeholders)
 5. What can you spend each month on running it? (default: as close to free as possible)
 
+## First reply when you know part of it
+
+"I have a small restaurant, people should book tables" already answers two of the five. Ask only what is still open and would change the first version, three questions as a rule. One question mark per item: "Where is it, when is it open and how many tables are there?" is three questions, and a busy owner answers none of them. For the restaurant, enough is:
+
+1. What is the restaurant called, so I can use the name?
+2. Should a booking count at once, or do you want to confirm each one? (default: you confirm)
+3. Do you have photos or a logo? (default: I propose a look and mark the gaps)
+
+Opening hours, tables, address, menu and budget go into the brief as `[NEEDED: ...]`, for the owner to fill in one go. Do not quote a price for a domain, hosting or a service here unless you have just looked it up.
+
 ## What the brief needs
 
 1. **Business**: what is offered, to whom, in which country.

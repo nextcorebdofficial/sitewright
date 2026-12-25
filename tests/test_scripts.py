@@ -387,3 +387,86 @@ def test_use_check_acts_like_a_visitor(faulty_site, facts, tmp_path, capsys):
     for text in ("scrolls sideways", "phone menu closes by itself", "answers 200 instead of 404", "wrong phone", "wrong email", "M 20x20"):
         assert text in out
     assert "Slide" not in out and "trap" not in out  # a large invisible press area counts, a hidden spam trap does not
+
+
+def test_audit_finds_dead_contacts_and_unsafe_forms(tmp_path):
+    extra = """<a href="tel:">Call us</a><a href="#">Buy now</a><a href="#">Back to top</a><a href="tel:+1555">ok</a><a href="/about">click here</a>
+<img src="a.png" alt="IMG_12.jpg" width="1" height="1"><div onclick="x()">Open</div><video src="a.png" autoplay></video><video src="a.png" autoplay muted></video>
+<form action="http://far.example/send"><label>P <input type="password"></label></form><form method="post" action="http://localhost:8000/order"></form>"""
+    _, found = audit.audit_folder(site(tmp_path, GOOD.replace("</body>", extra + "</body>")), 300)
+    fails, warns = messages(found, "FAIL"), messages(found, "WARN")
+    for text in ("no number or address in it: Call us", "without encryption: http://far.example", "development address, so nothing arrives"):
+        assert text in fails
+    for text in ("leads nowhere: Buy now", "'click here'", "alt text is a file name", "<div> reacts to the mouse only", "starts by itself with sound", "no method="):
+        assert text in warns
+    assert "Back to top" not in warns
+
+
+def test_use_check_presses_buttons(tmp_path, capsys):
+    pytest.importorskip("playwright")
+    (tmp_path / "index.html").write_text("""<!doctype html><html lang="en"><title>x</title><h1>x</h1><a href="contact.html">Contact us</a><a href="a.pdf">Pdf</a>
+<button>Dead</button><button onclick="this.after('ok')">Alive</button><button onclick="alert(1)">Asks</button><button aria-pressed="true">Chosen</button>
+<button onclick="location='contact.html'">Leaves</button><button>Also dead</button></html>""", encoding="utf-8")
+    (tmp_path / "contact.html").write_text("<!doctype html><title>c</title><h1>c</h1><a href='tel:'>Call</a>", encoding="utf-8")
+    server, base = load("browser_check").serve(tmp_path)
+    try:
+        load("use_check").main([base, "--out", str(tmp_path / "s")])
+    finally:
+        server.shutdown()
+    out = capsys.readouterr().out
+    assert "nothing happens when pressed: Dead | Also dead" in out
+    assert "phone link has no number" in out and "pages: /, /contact.html." in out  # it found the contact page by itself
+
+
+def test_a_problem_that_does_not_come_back_is_not_a_failure(tmp_path, capsys):
+    pytest.importorskip("playwright")
+
+    class Deploying(SimpleHTTPRequestHandler):
+        asked = 0
+
+        def do_GET(self):
+            script = self.path == "/app.js"
+            Deploying.asked += script
+            self.send_response(404 if script and Deploying.asked == 1 else 200)
+            self.send_header("Content-Type", "text/javascript" if script else "text/html")
+            self.end_headers()
+            self.wfile.write(b"" if script else b"<!doctype html><html lang='en'><title>x</title><h1>x</h1><script src='/app.js'></script></html>")
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Deploying)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        code = load("browser_check").main([f"http://127.0.0.1:{server.server_port}", "--widths", "360", "--out", str(tmp_path)])
+    finally:
+        server.shutdown()
+    assert code == 0 and "appeared once and not on a second try" in capsys.readouterr().out
+
+
+def test_check_site_compares_with_the_last_run(tmp_path, capsys, monkeypatch):
+    check = load("check_site")
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "web").mkdir()
+    folder = site(tmp_path / "web", GOOD)
+    now = {"findings": [("FAIL", "/: broken link: a.html"), ("WARN", "/: script is 310 KB")]}
+
+    def fake(name, *arguments):
+        return (name, now["findings"], "1 fail, 1 warn", "") if name == "site_audit" else (name, [], "", "no browser")
+
+    monkeypatch.setattr(check, "run", fake)
+    assert check.main([str(folder)]) == 1
+    now["findings"] = [("WARN", "/: script is 305 KB")]
+    assert check.main([str(folder)]) == 2  # no FAIL, but a check that could not run is never a clean result
+    out = capsys.readouterr().out
+    assert "1 gone, 0 new" in out and "- gone: /: broken link: a.html" in out and "COULD NOT RUN: no browser" in out
+    assert check.main(["shop.example"]) == 2 and "write https://shop.example" in capsys.readouterr().err
+
+
+def test_check_site_names_the_step_that_fails(faulty_site):
+    diagnose = load("check_site").diagnose
+    assert "does not lead anywhere" in diagnose("https://no-such-shop.invalid/")[1][0][1]
+    assert "nothing answers on port 9" in diagnose("http://127.0.0.1:9/")[1][0][1]
+    opens, found = diagnose(faulty_site + "/dead")
+    assert not opens and "answers 404" in found[0][1]
+    assert diagnose(faulty_site + "/") == (True, [])

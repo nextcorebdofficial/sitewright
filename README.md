@@ -47,6 +47,9 @@ npx skills add nextcorebdofficial/sitewright
 | "Does my site look good?" | A score out of 40 from real screenshots, with the weakest points |
 | "Why are we not on Google?" | What keeps the site out of search and AI answers, and the fixes |
 | "Can I publish it now?" | Go or no-go, with what is missing |
+| "My site is down" or "someone hacked it" | Which step fails, what to do first, and what not to touch |
+| "It is slow" | Measured load time, the biggest cause fixed first, the numbers before and after |
+| "Our phone number changed" | Every place it appears is found and updated |
 | "Continue" | Picks up where the last session stopped |
 
 Prefer commands? The plugin has shortcuts for the same jobs: `/sitewright:audit`, `/sitewright:review-design`, `/sitewright:seo`, `/sitewright:launch` and `/sitewright:resume`.
@@ -61,22 +64,21 @@ All three businesses are made up. Each has a FastAPI and SQLite backend with tes
 
 ## The launch checks
 
-Before calling a site finished, Sitewright runs its own scripts on it. They work on any stack and also run on their own:
+Before calling a site finished, Sitewright checks it with its own scripts. They work on any stack, and one command runs them all:
 
 ```bash
-python skills/sitewright/scripts/site_audit.py https://your-site.example
-python skills/sitewright/scripts/browser_check.py https://your-site.example
-python skills/sitewright/scripts/site_sweep.py https://your-site.example
-python skills/sitewright/scripts/use_check.py https://your-site.example --paths contact
+python skills/sitewright/scripts/check_site.py https://your-site.example
 ```
 
-**`site_audit.py`** reads the files and needs only Python. It fails on broken links and files, secret keys left in public code, private files about to be published, buttons and fields without a name, images without alt text, invalid structured data and leftover placeholder text. It warns about missing search and sharing tags, repeated titles, heavy files, missing security headers and stock phrases.
+It saves a report and compares it with the last run, so you see what is fixed and what is new. If the site does not open, it says whether the name, the connection, the certificate or the server is at fault. These are the parts:
+
+**`site_audit.py`** reads the files and needs only Python. It fails on broken links and files, secret keys left in public code, private files about to be published, buttons and fields without a name, images without alt text, phone links without a number, forms that send without encryption, invalid structured data and leftover placeholder text. It warns about missing search and sharing tags, repeated titles, heavy files, missing security headers and stock phrases.
 
 **`browser_check.py`** opens the pages in your installed Chrome or Edge at phone, tablet and desktop width and saves screenshots. It finds sideways scroll, stretched or broken images, faint text, tiny tap targets, keyboard focus you cannot see, console errors, content that jumps while loading, and pages that are empty without JavaScript. When we first ran it on our own demos it found a layout jump and form text that made iPhones zoom; both are fixed.
 
 **`site_sweep.py`** reads every page in the sitemap of a live site. It finds repeated titles, wrong canonical links, broken links inside and outside, share images of the wrong size, and lists claims such as "500+ clients" for you to verify.
 
-**`use_check.py`** uses a live site like a visitor: seven screen widths, landscape, 200% zoom, the phone menu, a missing page, and the real press area of small buttons. It blocks everything that would send data, so no form is submitted. On our own agency site it found a cookie banner cut off on small phones.
+**`use_check.py`** uses a live site like a visitor: seven screen widths, landscape, 200% zoom, the phone menu, a missing page, buttons that do nothing when pressed, and the real press area of small buttons. It blocks everything that would send data, so no form is submitted. On our own agency site it found a cookie banner cut off on small phones.
 
 **Your own rules.** Tell it your right phone number, email or things the site must never say. Sitewright keeps them in `.sitewright/facts.json` and the checks hold every page to them.
 
@@ -86,6 +88,7 @@ All are in `skills/sitewright/scripts/`.
 
 | Script | What it does | Needs |
 |---|---|---|
+| `check_site.py <folder or URL>` | All the checks above in one go, compared with the last run | Python; Playwright and Chrome or Edge for the browser parts |
 | `site_audit.py <folder or URL>` | The file check above | Python |
 | `browser_check.py <folder or URL>` | The browser check above | Python, Playwright, Chrome or Edge |
 | `site_sweep.py <URL>` | The check of every page above | Python |

@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Use a site the way a visitor does: seven widths, landscape, 200% zoom, the phone menu, contact links, a missing page, Edge.
+"""Use a site the way a visitor does: seven widths, landscape, 200% zoom, the phone menu, buttons, contact links, a missing page, other browsers.
 
   use_check.py https://example.com [--paths contact,pricing] [--facts facts.json] [--out folder]
 
-Needs: pip install playwright, and Chrome or Edge. Every request that would send something is blocked, so no form is
+Without --paths it picks up to three pages from the home page, contact and order pages first.
+Needs: pip install playwright, and Chrome or Edge. Firefox and Safari's engine are tried too when installed:
+python -m playwright install firefox webkit. Every request that would send something is blocked, so no form is
 submitted and no statistic is recorded. Exit code: 1 if anything FAILs, 2 if the check cannot run.
 """
 import argparse
 import json
+import queue
 import re
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -36,6 +40,16 @@ SMALL = """() => [...document.querySelectorAll('button,[role=button],nav a,input
     return Math.min(w, h) >= 43.5 ? null : (e.getAttribute('aria-label') || e.innerText || e.name || e.tagName).trim().slice(0, 28) + ' ' + Math.round(w) + 'x' + Math.round(h);
   }).filter(Boolean)"""
 SEEN = "() => [...document.querySelectorAll('a[href]')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.height && b.top < innerHeight && b.bottom > 0 && b.left < innerWidth && b.right > 0 && e.checkVisibility({opacityProperty: true, visibilityProperty: true}); }).length"
+
+# Buttons outside forms. One that is already chosen, or that copies or plays something, may rightly change nothing.
+BUTTONS = """() => { const all = [...document.querySelectorAll('button,[role=button]')].filter(e => !e.form && !e.disabled && e.getAttribute('aria-disabled') !== 'true'
+    && !['aria-pressed','aria-selected','aria-current','aria-checked'].some(n => /true|page/.test(e.getAttribute(n) || ''))
+    && !e.closest('[aria-hidden=true],[inert]') && !/copy|play|mute|accept|reject|cookie|sign out|log ?out/i.test(e.innerText + (e.getAttribute('aria-label') || '')));
+  all.forEach((e, i) => e.dataset.swPress = i); return all.map(e => (e.getAttribute('aria-label') || e.innerText || e.tagName).trim().replace(/\\s+/g, ' ').slice(0, 30)); }"""
+WATCH = """() => { window.__sw = 0; const add = () => window.__sw++; window.__swo?.disconnect(); window.__swo = new MutationObserver(add);
+  window.__swo.observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
+  addEventListener('scroll', add, {capture: true, once: true}); window.open = () => { add(); return null; }; window.print = add; }"""
+IMPORTANT = re.compile(r"contact|book|order|shop|store|product|pric|checkout|cart|sign|login|appointment|reserv", re.I)
 
 ORDER = {"FAIL": 0, "WARN": 1, "READ": 2}
 
@@ -65,7 +79,7 @@ def finish(found, done):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("url")
-    parser.add_argument("--paths", default="", help="more pages to use besides the home page, separated by commas: contact,pricing")
+    parser.add_argument("--paths", default="", help="pages to use besides the home page, separated by commas: contact,pricing")
     parser.add_argument("--facts", help="JSON file with the owner's facts")
     parser.add_argument("--out", default=".sitewright/screens", help="folder for screenshots")
     args = parser.parse_args(argv)
@@ -96,7 +110,14 @@ def main(argv=None):
         context = browser.new_context(viewport={"width": width, "height": height}, service_workers="block", **more)
         context.route("**/*", guard)
         page = context.new_page()
-        response = page.goto(urljoin(root, path.lstrip("/")), wait_until="load", timeout=40_000)
+        for last in (False, True):  # one retry, so a dropped connection is not reported as a fault of the site
+            try:
+                response = page.goto(urljoin(root, path.lstrip("/")), wait_until="load", timeout=40_000)
+                break
+            except Exception as error:
+                if last or "Timeout" in str(error):
+                    raise
+                page.wait_for_timeout(1000)
         page.wait_for_timeout(settle)
         return page, response
 
@@ -144,6 +165,47 @@ def main(argv=None):
         page.context.close()
         page, _ = open_page(chrome, path, 683, 384, device_scale_factor=2)  # what a 1366x768 screen shows at 200%
         measure(page, path, "200% zoom")
+        page.context.close()
+
+    def check_buttons(chrome, path):
+        """Press every button once and see whether anything at all happens."""
+        page, response = open_page(chrome, path, 1366, 768, settle=1500)
+        reactions = []
+        page.on("dialog", lambda d: (reactions.append(1), d.dismiss()))
+        page.on("request", lambda r: reactions.append(1))
+        names, silent = page.evaluate(BUTTONS) if response.status < 400 else [], []
+        def again():
+            page.goto(urljoin(root, path.lstrip("/")), wait_until="load", timeout=40_000)
+            page.wait_for_timeout(700)
+            page.evaluate(BUTTONS)
+
+        for number, name in list(enumerate(names))[:12]:
+            button = page.locator(f"[data-sw-press='{number}']")
+            for fresh in (False, True):  # an earlier press may have covered or replaced this button: then start from a fresh page
+                try:
+                    if fresh:
+                        again()
+                    if not button.count() or not button.is_visible():
+                        continue
+                    button.scroll_into_view_if_needed(timeout=1500)
+                    page.wait_for_timeout(150)
+                    page.evaluate(WATCH)
+                    page.wait_for_timeout(200)
+                    if page.evaluate("window.__sw"):
+                        break  # the page changes by itself, so a press proves nothing
+                    reactions.clear()
+                    address = page.url
+                    button.click(timeout=1500)
+                    page.wait_for_timeout(400)
+                    if page.url != address:
+                        again()
+                    elif not reactions and not page.evaluate("window.__sw ?? 1"):
+                        silent.append(name)
+                    break
+                except Exception:
+                    continue
+        if silent:
+            found.append(("WARN", path, "nothing happens when pressed: " + " | ".join(dict.fromkeys(silent))))
         page.context.close()
 
     def check_menu(chrome, _):
@@ -197,23 +259,84 @@ def main(argv=None):
         finally:
             with_edge.close()
 
-    def job(work, value):
-        with sync_playwright() as playwright:  # each job owns its browser, as Playwright requires per thread
-            chrome, name = launch(playwright)
-            used.add(name)
-            try:
-                work(chrome, value)
-            except Exception as error:
-                level = "READ" if work is check_edge else "FAIL"
-                found.append((level, value or "/", f"{work.__name__} stopped: {str(error).splitlines()[0][:140]}"))
-            finally:
-                chrome.close()
-
-    used = set()
-    jobs = [(check_path, path) for path in paths] + [(check_menu, ""), (check_missing_page, ""), (check_edge, "")]
-    with ThreadPoolExecutor(3) as pool:
+    def check_engine(playwright, engine):
+        """Firefox, and WebKit, the engine inside Safari. Only when Playwright's copy is installed."""
         try:
-            list(pool.map(lambda item: job(*item), jobs))
+            browser = getattr(playwright, engine).launch()
+        except Exception:
+            return  # not installed; the closing line says it was not checked
+        try:
+            for path in paths:
+                crashes = []
+                for width in (375, 1366):
+                    context = browser.new_context(viewport={"width": width, "height": 800}, service_workers="block")
+                    context.route("**/*", guard)
+                    page = context.new_page()
+                    page.on("pageerror", lambda e: crashes.append(str(e).splitlines()[0][:140]))
+                    page.goto(urljoin(root, path.lstrip("/")), wait_until="load", timeout=40_000)
+                    page.wait_for_timeout(1200)
+                    measure(page, path, f"{engine} {width}px")
+                    page.screenshot(path=str(out / f"{path.strip('/').replace('/', '-') or 'home'}-{engine}-{width}.png"))
+                    context.close()
+                for crash in dict.fromkeys(crashes):
+                    found.append(("FAIL", path, f"script crashes in {engine}: {crash}"))
+            used.add(engine)
+        except Exception as error:
+            found.append(("READ", "/", f"{engine} check stopped: {str(error).splitlines()[0][:140]}"))
+        finally:
+            browser.close()
+
+    def choose_pages(chrome, _):
+        """The pages where a visitor acts, taken from the home page's own links."""
+        page, _ = open_page(chrome, "/", 1366, 768, settle=1500)
+        near = []
+        for link in page.evaluate("() => [...document.querySelectorAll('a[href]')].map(a => a.href.split('#')[0].split('?')[0])"):
+            if link.startswith(root) and link != root and not re.search(r"\.(?!html?$|php$)\w{2,5}$", urlsplit(link).path):
+                near.append("/" + link[len(root):])
+        near = list(dict.fromkeys(near))
+        paths.extend(sorted(near, key=lambda p: not IMPORTANT.search(p))[:3])
+        page.context.close()
+
+    used, todo, chosen = set(), queue.SimpleQueue(), threading.Event()
+
+    def worker(first):
+        """One browser per thread, as Playwright requires, kept open for every job this thread takes."""
+        with sync_playwright() as playwright:
+            try:
+                chrome, name = launch(playwright)
+                used.add(name)
+                if first:
+                    try:
+                        if not args.paths:
+                            choose_pages(chrome, "")
+                    except Exception as error:
+                        found.append(("FAIL", "/", f"the home page does not open: {str(error).splitlines()[0][:140]}"))
+                    for work in (check_path, check_buttons):
+                        for path in paths:
+                            todo.put((work, path))
+                    for item in ((check_menu, ""), (check_missing_page, ""), (check_edge, ""), (check_engine, "firefox"), (check_engine, "webkit")):
+                        todo.put(item)
+            finally:
+                if first:
+                    chosen.set()
+            chosen.wait()
+            while True:
+                try:
+                    work, value = todo.get_nowait()
+                except queue.Empty:
+                    break
+                try:
+                    work(playwright if work is check_engine else chrome, value)
+                except Exception as error:
+                    level = "READ" if work is check_edge else "FAIL"
+                    found.append((level, value or "/", f"{work.__name__} stopped: {str(error).splitlines()[0][:140]}"))
+                for context in chrome.contexts:  # left open when a job stops halfway
+                    context.close()
+            chrome.close()
+
+    with ThreadPoolExecutor(4) as pool:
+        try:
+            list(pool.map(worker, (True, False, False, False)))
         except RuntimeError as error:
             print(f"Cannot check: {error}", file=sys.stderr)
             return 2
@@ -223,16 +346,19 @@ def main(argv=None):
     if len(phones) > 1 and not right_phones:
         found.append(("READ", "/", "different phone numbers in links: " + ", ".join(phones)))
     for number, uses in phones.items():
-        if right_phones and number not in right_phones:
+        if right_phones and number and number not in right_phones:
             found.append(("FAIL", uses[0][0], f"wrong phone or WhatsApp number in a link: {uses[0][1][:80]}"))
     for mail, uses in mails.items():
         if right_mails and mail not in right_mails:
             found.append(("FAIL", uses[0][0], f"wrong email in a link: {mail}"))
+    if "" in phones:
+        found.append(("FAIL", phones[""][0][0], f"phone link has no number: {phones[''][0][1]}"))
     for bad in [m for m in mails if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", m)]:
         found.append(("FAIL", mails[bad][0][0], f"broken email link: {bad!r}"))
     if not phones:
         found.append(("READ", "/", "no phone or WhatsApp link found on the checked pages"))
-    print(f"      browsers: {', '.join(sorted(used))}. Not checked: Firefox, Safari, a real phone, sending a form")
+    missing = [label for engine, label in (("firefox", "Firefox"), ("webkit", "Safari's engine")) if engine not in used]
+    print(f"      pages: {', '.join(paths)}. Browsers: {', '.join(sorted(used))}. Not checked: {', '.join(missing + ['a real phone', 'sending a form'])}")
     return finish(found, f"use_check: {len(paths)} pages, {len(WIDTHS)} widths")
 
 

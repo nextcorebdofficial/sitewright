@@ -141,7 +141,25 @@ def serve(folder):
             found = super().translate_path(path)
             return found + ".html" if not Path(found).exists() and Path(found + ".html").exists() else found
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(folder)))
+        def send_error(self, code, *more):  # a missing page shows the site's own 404.html, as static hosts do
+            page = Path(folder) / "404.html"
+            if code != 404 or not page.exists():
+                return super().send_error(code, *more)
+            body = page.read_bytes()
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+    class Server(ThreadingHTTPServer):
+        request_queue_size = 256  # several browsers ask at once; the default of 5 refuses some of them
+
+        def handle_error(self, *args):  # a browser that closes a page early is not a fault
+            pass
+
+    server = Server(("127.0.0.1", 0), partial(Quiet, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f"http://127.0.0.1:{server.server_port}/"
 
@@ -154,6 +172,34 @@ def launch(playwright, channel):
         except Exception as error:  # playwright has one broad error type for a missing browser
             tried.append(str(error).splitlines()[0])
     raise OSError("no browser found. Run: python -m playwright install chromium\n  " + "\n  ".join(tried))
+
+
+def listen(page, problems):
+    """Collect everything that goes wrong while a page loads."""
+    page.on("console", lambda m: problems.append(("FAIL", f"console error: {m.text[:160]}"))
+            if m.type == "error" and "Failed to load resource" not in m.text else None)
+    page.on("pageerror", lambda e: problems.append(("FAIL", f"script crashed: {str(e)[:160]}")))
+    page.on("response", lambda r: problems.append(("FAIL", f"request answered {r.status}: {r.url[:120]}"))
+            if r.status >= 400 and r.request.resource_type != "document" else None)
+
+
+def confirmed(browser, url, options, problems):
+    """Open the page a second time. What does not come back is a WARN: a deploy during the check looks like a broken site."""
+    second, context = [], browser.new_context(**options)
+    try:
+        page = context.new_page()
+        listen(page, second)
+        load(page, url)
+        page.evaluate(SCROLL)
+    except Exception:
+        return problems
+    finally:
+        context.close()
+    kept = [item for item in problems if item in second]
+    if gone := len(set(problems) - set(second)):
+        kept.append(("WARN", f"{gone} loading problem(s) appeared once and not on a second try, such as \"{next(m for l, m in problems if (l, m) not in second)[:110]}\". "
+                             "A new version may have gone live during the check, or the server is unsteady; run it again"))
+    return kept
 
 
 def load(page, url):
@@ -176,16 +222,12 @@ def check(browser, start, widths, max_pages, out):
         path = urlsplit(url).path or "/"
         merged, text_length = {}, 0
         for width in widths:
-            context = browser.new_context(viewport={"width": width, "height": 800 if width < 600 else 900},
-                                          has_touch=width < 600, is_mobile=width < 600)
+            options = dict(viewport={"width": width, "height": 800 if width < 600 else 900}, has_touch=width < 600, is_mobile=width < 600)
+            context = browser.new_context(**options)
             page = context.new_page()
             page.add_init_script(WATCH)
             problems = []
-            page.on("console", lambda m: problems.append(("FAIL", f"console error: {m.text[:160]}"))
-                    if m.type == "error" and "Failed to load resource" not in m.text else None)
-            page.on("pageerror", lambda e: problems.append(("FAIL", f"script crashed: {str(e)[:160]}")))
-            page.on("response", lambda r: problems.append(("FAIL", f"request answered {r.status}: {r.url[:120]}"))
-                    if r.status >= 400 and r.request.resource_type != "document" else None)
+            listen(page, problems)
             try:
                 response = load(page, url)
             except Exception as error:
@@ -204,6 +246,8 @@ def check(browser, start, widths, max_pages, out):
             page.evaluate(SCROLL)
             result = page.evaluate(MEASURE)
             text_length = max(text_length, result["text"])
+            if problems:
+                problems = confirmed(browser, url, options, problems)
             problems += [tuple(item) for item in result["found"]]
             if lab["cls"] > 0.1:
                 problems.append(("WARN", f"content jumps while loading (CLS {lab['cls']:.2f}, limit 0.1)"))

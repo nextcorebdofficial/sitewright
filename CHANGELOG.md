@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.12.0
+
+- One command for everything: `check_site.py <address or folder>` runs all the checks, sorts the findings, saves a report and says what is gone and what is new since the last run
+- When a site does not open, `check_site.py` names the step that fails: the name, the connection, the certificate or the server. It also warns before a certificate runs out
+- New guides for "my site is down", "we were hacked", "it is slow" and small changes such as a new phone number
+- `use_check.py` presses buttons and reports the ones that do nothing, picks the contact and order pages by itself, and also tries Firefox and Safari's engine when Playwright's copies are installed. It opens far fewer browsers, so it finishes sooner
+- `site_audit.py` finds more: links that lead nowhere, phone and email links without an address, forms that send without encryption or to a developer's computer, password forms that can leak into the address bar, file names used as alt text, elements only a mouse can press, video that starts with sound
+- `browser_check.py`: a problem that does not come back on a second try is now a warning. We found this when a site went live with a new version in the middle of our check and looked broken
+- Links to parts of a page that scripts add are now one line per page, not one per link
+- `browser_check.py`: checking a folder no longer drops connections, and shows the site's own 404 page
+- Fewer questions at the start: when you already said what you need, Sitewright asks about three short things, not a dozen packed into five
+- In an emergency the first reply fits on one phone screen, and it always warns that restoring a backup loses newer orders
+- We planted known faults in a test page to find these gaps; the faults are now part of the tests
+
 ## v0.11.0
 
 - No commands to remember. Say "check my site", "does it look good?" or "can I publish it?" in any language and Sitewright picks the right job. The five commands stay as shortcuts, and the same instructions now also work when the skill is installed without the plugin
