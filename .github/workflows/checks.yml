@@ -8,13 +8,15 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pillow playwright -r examples/bakery-demo/requirements.txt
-      - run: python -m playwright install --with-deps firefox webkit
+      # The download sometimes hangs: give it four minutes, then try again.
+      - run: for try in 1 2 3; do timeout -k 10 240 python -m playwright install --with-deps firefox webkit && exit 0; done; exit 1
       - run: python -m pytest -q tests
       - run: python -m pytest -q test_app.py
         working-directory: examples/bakery-demo
